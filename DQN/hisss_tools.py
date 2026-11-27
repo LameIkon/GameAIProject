@@ -60,9 +60,10 @@ def from_battlesnake(state):
 
 def advance(game, action):
     old_length = game.player_lengths()[0]
-    _, done, _ = game.step((int(action),))
-    apple = int(not done and game.player_lengths()[0] > old_length)
-    return (-1.0 if done else 1.0 if apple else -0.01), done, apple
+    _, is_dead, _ = game.step((int(action),))
+    has_eaten = int(not is_dead and game.player_lengths()[0] > old_length)
+    reward = (-1.0 if is_dead else 1.0 if has_eaten else -0.01)
+    return reward, is_dead, has_eaten
 
 
 def rollout_moves(game):

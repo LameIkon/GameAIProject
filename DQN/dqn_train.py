@@ -91,6 +91,53 @@ class SoloEnv(gym.Env):
             self.game.close()
             self.game = None
 
+class MultiEnv(gym.Env):
+    """Stable Baselines3 requires the game to use the Gymnasium framework.
+     Here we wrap the efficient version of Battlesnake, called "HISSS"
+     such that it complies with Gymnasium's reset and step methods.
+
+    The agent chooses one of four direction IDs and receives seven observation
+    values (todo: this value needs to be adjusted when you change the prepare_observations).
+    HISSS applies the game rules; this class just forwards information in the right format.
+    """
+    action_space = gym.spaces.Discrete(4)
+    # todo: update the shape (third parameter) to match whatever you return in prepare_observations
+    observation_space = gym.spaces.Box(-1., 1., (7,), dtype=np.float32)
+    def __init__(self):
+        self.game, self.history, self.steps = None, [], 0
+
+    def reset(self, *, seed=None, options=None):
+        """Start a new episode and return (first observation, extra info)."""
+        super().reset(seed=seed)
+        self.close()
+        # Draw a new HISSS seed for each game from the seeded Gymnasium generator.
+        # Only score and apples restart here; steps and history span all episodes.
+        self.game = new_game(self.np_random.integers(2**31-1))
+        self.score, self.apples = 0., 0
+        return prepare_observation(board(self.game)), {}
+
+    def step(self, action):
+        """Apply one move and return (next observation, reward, terminated, truncated, info)."""
+        reward, dead, ate = advance(self.game, action)
+        self.steps += 1
+        self.score += reward
+        self.apples += ate
+        turns = self.game.turns_played
+        capped = not dead and turns >= TURN_LIMIT
+        # Both endings finish an episode. Only death rules out future rewards;
+        # at the artificial turn limit DQN can still use the final board's Q-value.
+        if dead or capped:
+            self.history.append((self.steps, self.score, self.apples, turns))
+        # After death, seven zeros keep the expected shape; there is no next decision.
+        # todo: update the shape (first parameter) to match whatever you return in prepare_observations
+        obs = np.zeros(7, np.float32) if dead else prepare_observation(board(self.game))
+        return obs, reward, dead, capped, {}
+
+    def close(self):
+        if self.game is not None:
+            self.game.close()
+            self.game = None
+
 
 def train(seed, steps, folder):
     """Train one network and return (trained model, history of completed episodes).
@@ -178,6 +225,7 @@ def visualize(model, history, folder, seed):
         action, _ = model.predict(prepare_observation(board(game)), deterministic=True)
         return int(action)
     replay(greedy, seed+1000000, folder/"greedy.gif", "DQN: greedy replay")
+
 
 
 if __name__ == "__main__":
