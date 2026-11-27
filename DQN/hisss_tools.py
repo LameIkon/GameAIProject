@@ -64,10 +64,15 @@ def from_battlesnake(state):
 def advance(game, action):
     old_length = game.player_lengths()[0]
 
-    opponent_state = json.loads(hisss.to_battlesnake_json(game, player=1))
-    opp_action = move(opponent_state)
+    opponents = game.num_players
 
-    _, is_dead, _ = game.step((int(action),opp_action))
+    #_, is_dead, _ = game.step((int(action), ))
+    for i in range(1, opponents):
+        opponent_state = json.loads(hisss.to_battlesnake_json(game, player=i))
+        opp_action = move(opponent_state)
+
+
+    _, is_dead, _ = game.step((int(action),))
 
     has_eaten = int(not is_dead and game.player_lengths()[0] > old_length)
     reward = (-1.0 if is_dead else 1.0 if has_eaten else -0.01)
