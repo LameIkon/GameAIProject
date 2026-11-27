@@ -2,6 +2,9 @@
 from contextlib import closing
 import json
 import numpy as np
+from rbagent import move
+import hisss
+
 
 # HISSS order: up, right, down, left. All four moves are allowed, including collisions.
 MOVES = ("up", "right", "down", "left")
@@ -18,7 +21,7 @@ def new_game(seed):
     import hisss
     seed_native(seed)
     return hisss.BattleSnakeGame(hisss.BattleSnakeConfig(
-        w=7, h=7, num_players=1, min_food=1, food_spawn_chance=0, all_actions_legal=True))
+        w=11, h=11, num_players=2, min_food=1, food_spawn_chance=0, all_actions_legal=True))
 
 
 def board(game):
@@ -60,7 +63,12 @@ def from_battlesnake(state):
 
 def advance(game, action):
     old_length = game.player_lengths()[0]
-    _, is_dead, _ = game.step((int(action),))
+
+    opponent_state = json.loads(hisss.to_battlesnake_json(game, player=1))
+    opp_action = move(opponent_state)
+
+    _, is_dead, _ = game.step((int(action),opp_action))
+
     has_eaten = int(not is_dead and game.player_lengths()[0] > old_length)
     reward = (-1.0 if is_dead else 1.0 if has_eaten else -0.01)
     return reward, is_dead, has_eaten
@@ -84,23 +92,30 @@ def replay(policy, seed, gif, title):
         for turn in range(TURN_LIMIT + 1):
             state = board(game)
             live = bool(state["board"]["snakes"])
-            im = Image.new("RGB", (308, 320), "#edf2f7")
+            im = Image.new("RGB", (468, 500), "#edf2f7")
             draw = ImageDraw.Draw(im)
             draw.text((12, 10), title, fill="#15243b")
             def tile(x,y):
-                return (12+40*x, 30+40*(6-y), 50+40*x, 68+40*(6-y))
-            for x in range(7):
-                for y in range(7):
+                return (12+40*x, 30+160+40*(6-y), 50+40*x, 68+160+40*(6-y))
+
+            for x in range(11):
+                for y in range(11):
                     draw.rectangle(tile(x,y), fill="#15243b")
             for p in state["board"]["food"]:
                 a,b,c,d = tile(p["x"],p["y"])
                 draw.ellipse((a+8,b+8,c-8,d-8),fill="#ff6375")
+
+            for snake in state["board"]["snakes"]:
+                for segment in snake["body"]:
+                    draw.rectangle(tile(segment["x"], segment["y"]), fill="#ffffff")
+                draw.rectangle(tile(snake["body"][0]["x"], snake["body"][0]["y"]), fill="#ffffaa")
+
             if live:
                 s = state["you"]
                 for p in s["body"]:
                     draw.rectangle(tile(p["x"],p["y"]),fill="#358e9d")
                 draw.rectangle(tile(s["head"]["x"],s["head"]["y"]),fill="#ffe193")
-            draw.text((12, 304), f'Turn {turn} | Apples {apples} | Return {total:.2f}'+
+            draw.text((12, 484), f'Turn {turn} | Apples {apples} | Return {total:.2f}'+
                       (' | eliminated' if not live else ''), fill="#15243b")
             frames.append(im)
             if not live or turn == TURN_LIMIT:
@@ -111,6 +126,8 @@ def replay(policy, seed, gif, title):
             reward, _, ate = advance(game, action)
             apples += ate
             total += reward
+            if game.is_terminal():
+                break
     gif.parent.mkdir(exist_ok=True, parents=True)
     frames[0].save(gif, save_all=True, append_images=frames[1:], duration=110, loop=0)
     print(f"Replay: {turn} turns, {apples} apples, return {total:.2f} -> {gif}")
