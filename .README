@@ -3,15 +3,15 @@ Hello world
 To install requiremnets:
 pip install -r .\requirements.txt
 
+To run game:
+.\battlesnake\battlesnake.exe play -W 7 -H 7 --name 'Python Starter Project' --url http://localhost:8000
+
 To display in browser:
 -g solo --browser
 use that at the end of a Play command
 
 To run rule based agent:
 py .\Rulebased.py
-
-.\battlesnake\battlesnake.exe play -W 11 -H 11 --name 'Python Starter Project' --url http://localhost:8000 -g solo --browser
-
 
 To run DQN agent:
 When in folder type the following
