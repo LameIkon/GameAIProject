@@ -63,16 +63,17 @@ def from_battlesnake(state):
 
 def advance(game, action):
     old_length = game.player_lengths()[0]
-
     opponents = game.num_players
 
-    #_, is_dead, _ = game.step((int(action), ))
+    actions = [int(action)] # Insert our snake first
+
     for i in range(1, opponents):
         opponent_state = json.loads(hisss.to_battlesnake_json(game, player=i))
         opp_action = move(opponent_state)
+        actions.append(opp_action) # add opponent
 
-
-    _, is_dead, _ = game.step((int(action),))
+    # Advance snakes states
+    _, is_dead, _ = game.step(tuple(actions))
 
     has_eaten = int(not is_dead and game.player_lengths()[0] > old_length)
     reward = (-1.0 if is_dead else 1.0 if has_eaten else -0.01)

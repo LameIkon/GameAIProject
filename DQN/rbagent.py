@@ -82,8 +82,7 @@ def move(game_state: typing.Dict) -> typing.Dict:
     opponents = game_state['board']['snakes']
 
     for opponent in opponents:
-        if opponent == ['you']:
-            print("this was called") # silent error not being called atm.
+        if opponent["id"] == game_state["you"]["id"]:
             continue
 
 

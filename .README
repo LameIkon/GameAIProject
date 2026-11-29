@@ -4,7 +4,7 @@ To install requiremnets:
 pip install -r .\requirements.txt
 
 To run game:
-.\battlesnake\battlesnake.exe play -W 7 -H 7 --name 'Python Starter Project' --url http://localhost:8000
+.\battlesnake\battlesnake.exe play -W 11 -H 11 --name 'Python Starter Project' --url http://localhost:8000
 
 To display in browser:
 -g solo --browser
