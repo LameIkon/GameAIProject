@@ -66,7 +66,7 @@ def advance(game, action):
 
     actions = [] # All snakes actions
 
-    for i in game.players_at_turn(): # Snakes that will do a turn. Won't consider if dead
+    for i in game.players_at_turn(): # Snakes that will do a turn.
         if i == 0: # primary snake
             actions.append(int(action)) # add primary snake
         else: # opponents
