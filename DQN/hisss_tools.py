@@ -78,7 +78,7 @@ def advance(game, action):
     #game.step(tuple(actions))
     #is_dead = 0 not in game.players_alive()
     _, is_dead, _ = game.step(tuple(actions))
-    print(0 not in game.players_alive())
+    
 
     game_over = game.is_terminal()
     won = game_over and not is_dead

@@ -42,6 +42,21 @@ def prepare_observation(state):
     """
 
     b, s = state["board"], state["you"]
+
+    opponents = []
+    
+    for snake in b["snakes"]:
+        if snake["id"] == s["id"]:
+                continue
+    
+        opponents.append({
+                "id": snake["id"],
+                "head": (snake["head"]["x"], snake["head"]["y"]),
+                "body": [(part["x"], part["y"]) for part in snake["body"]],
+                "length": snake["length"],
+        })
+    
+
     x, y = s["head"]["x"], s["head"]["y"]
     body = [(p["x"], p["y"]) for p in s["body"]]
     # HISSS may omit repeated tail cells; the official API includes them.
@@ -54,6 +69,7 @@ def prepare_observation(state):
     return np.array([*safe, (food["x"]-x)/(b["width"]-1), (food["y"]-y)/(b["height"]-1),
                      s["health"]/100], dtype=np.float32)
 
+holdForOS = gym.spaces.Box(-1., 1., (7,), dtype=np.float32)
 
 class SoloEnv(gym.Env):
     """Stable Baselines3 requires the game to use the Gymnasium framework.
@@ -66,7 +82,7 @@ class SoloEnv(gym.Env):
     """
     action_space = gym.spaces.Discrete(4)
     # todo: update the shape (third parameter) to match whatever you return in prepare_observations
-    observation_space = gym.spaces.Box(-1., 1., (7,), dtype=np.float32)
+    observation_space = holdForOS
     def __init__(self):
         self.game, self.history, self.steps = None, [], 0
 
@@ -113,7 +129,7 @@ class MultiEnv(gym.Env):
     """
     action_space = gym.spaces.Discrete(4)
     # todo: update the shape (third parameter) to match whatever you return in prepare_observations
-    observation_space = gym.spaces.Box(-1., 1., (7,), dtype=np.float32)
+    observation_space = holdForOS
     def __init__(self):
         self.game, self.history, self.steps = None, [], 0
 
