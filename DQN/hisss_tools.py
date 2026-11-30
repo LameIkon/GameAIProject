@@ -21,7 +21,7 @@ def new_game(seed):
     import hisss
     seed_native(seed)
     return hisss.BattleSnakeGame(hisss.BattleSnakeConfig(
-        w=11, h=11, num_players=2, min_food=1, food_spawn_chance=0, all_actions_legal=True))
+        w=11, h=11, num_players=4, min_food=1, food_spawn_chance=0, all_actions_legal=True))
 
 
 def board(game):
@@ -64,10 +64,18 @@ def from_battlesnake(state):
 def advance(game, action):
     old_length = game.player_lengths()[0]
 
-    opponent_state = json.loads(hisss.to_battlesnake_json(game, player=1))
-    opp_action = move(opponent_state)
+    actions = [] # All snakes actions
 
-    _, is_dead, _ = game.step((int(action),opp_action))
+    for i in game.players_at_turn(): # Snakes that will do a turn.
+        if i == 0: # primary snake
+            actions.append(int(action)) # add primary snake
+        else: # opponents
+            opponent_state = json.loads(hisss.to_battlesnake_json(game, player=i))
+            opponent_action = move(opponent_state)
+            actions.append(int(opponent_action))  # add opponent
+
+    # Advance snakes states
+    _, is_dead, _ = game.step(tuple(actions))
 
     has_eaten = int(not is_dead and game.player_lengths()[0] > old_length)
     reward = (-1.0 if is_dead else 1.0 if has_eaten else -0.01)
