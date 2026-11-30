@@ -15,6 +15,8 @@ from stable_baselines3 import DQN
 from hisss_tools import DELTAS, TURN_LIMIT, new_game, board, advance, replay
 
 
+observation_number = 7
+
 def prepare_observation(state):
     """Convert one Battlesnake board dictionary into the seven inputs of our network.
 
@@ -41,12 +43,12 @@ def prepare_observation(state):
     
     """
 
-    b, s = state["board"], state["you"]
+    this_board, state = state["board"], state["you"]
 
     opponents = []
     
-    for snake in b["snakes"]:
-        if snake["id"] == s["id"]:
+    for snake in this_board["snakes"]:
+        if snake["id"] == state["id"]:
                 continue
     
         opponents.append({
@@ -55,21 +57,23 @@ def prepare_observation(state):
                 "body": [(part["x"], part["y"]) for part in snake["body"]],
                 "length": snake["length"],
         })
-    
 
-    x, y = s["head"]["x"], s["head"]["y"]
-    body = [(p["x"], p["y"]) for p in s["body"]]
+
+    x, y = state["head"]["x"], state["head"]["y"]
+    body = [(p["x"], p["y"]) for p in state["body"]]
     # HISSS may omit repeated tail cells; the official API includes them.
     # A single tail tip vacates its cell on the next move. A stacked tip stays blocked.
-    blocked = body if len(body) < s["length"] else body[:-1]
-    safe = [0 <= x+dx < b["width"] and 0 <= y+dy < b["height"] and (x+dx,y+dy) not in blocked
-            for dx,dy in DELTAS]
-    food = min(b["food"], key=lambda p:(abs(p["x"]-x)+abs(p["y"]-y), p["x"], p["y"]),
-               default=s["head"])
-    return np.array([*safe, (food["x"]-x)/(b["width"]-1), (food["y"]-y)/(b["height"]-1),
-                     s["health"]/100], dtype=np.float32)
 
-holdForOS = gym.spaces.Box(-1., 1., (7,), dtype=np.float32)
+    blocked = body if len(body) < state["length"] else body[:-1]
+    safe = [0 <= x+dx < this_board["width"] and 0 <= y+dy < this_board["height"] and (x+dx,y+dy) not in blocked
+            for dx,dy in DELTAS]
+
+    food = min(this_board["food"], key=lambda p:(abs(p["x"]-x)+abs(p["y"]-y), p["x"], p["y"]),
+               default=state["head"])
+
+
+    return np.array([*safe, (food["x"]-x)/(this_board["width"]-1), (food["y"]-y)/(this_board["height"]-1),
+                     state["health"]/100], dtype=np.float32)
 
 class SoloEnv(gym.Env):
     """Stable Baselines3 requires the game to use the Gymnasium framework.
@@ -82,7 +86,7 @@ class SoloEnv(gym.Env):
     """
     action_space = gym.spaces.Discrete(4)
     # todo: update the shape (third parameter) to match whatever you return in prepare_observations
-    observation_space = holdForOS
+    observation_space = gym.spaces.Box(-1., 1., (observation_number,), dtype=np.float32)
     def __init__(self):
         self.game, self.history, self.steps = None, [], 0
 
@@ -110,7 +114,7 @@ class SoloEnv(gym.Env):
             self.history.append((self.steps, self.score, self.apples, turns))
         # After death, seven zeros keep the expected shape; there is no next decision.
         # todo: update the shape (first parameter) to match whatever you return in prepare_observations
-        obs = np.zeros(7, np.float32) if dead else prepare_observation(board(self.game))
+        obs = np.zeros(observation_number, np.float32) if dead else prepare_observation(board(self.game))
         return obs, reward, dead, capped, {}
 
     def close(self):
@@ -129,7 +133,7 @@ class MultiEnv(gym.Env):
     """
     action_space = gym.spaces.Discrete(4)
     # todo: update the shape (third parameter) to match whatever you return in prepare_observations
-    observation_space = holdForOS
+    observation_space = gym.spaces.Box(-1., 1., (observation_number,), dtype=np.float32)
     def __init__(self):
         self.game, self.history, self.steps = None, [], 0
 
@@ -157,7 +161,7 @@ class MultiEnv(gym.Env):
             self.history.append((self.steps, self.score, self.apples, turns))
         # After death, seven zeros keep the expected shape; there is no next decision.
         # todo: update the shape (first parameter) to match whatever you return in prepare_observations
-        obs = np.zeros(7, np.float32) if dead else prepare_observation(board(self.game))
+        obs = np.zeros(observation_number, np.float32) if dead else prepare_observation(board(self.game))
         return obs, reward, dead, capped, {}
 
     def close(self):
