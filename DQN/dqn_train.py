@@ -30,6 +30,17 @@ def prepare_observation(state):
        We reuse this function in dqn_battlesnake.py: the trained network expects
        exactly the same inputs in exactly the same order when playing a real game.
     """
+
+    """
+    Opponents pos
+    Opponent head
+    Current amount of opponents
+    size of body
+    size of opponents
+    
+    
+    """
+
     b, s = state["board"], state["you"]
     x, y = s["head"]["x"], s["head"]["y"]
     body = [(p["x"], p["y"]) for p in s["body"]]
@@ -154,7 +165,7 @@ def train(seed, steps, folder):
     """
     import torch
     torch.set_num_threads(1)
-    env = SoloEnv()
+    env = MultiEnv()
     # The two hidden layers have 32 neurons each. After collecting initial experience,
     # SB3 trains every four moves. Epsilon stays at 0.15 so the snake keeps exploring.
     options = dict(device="cpu", learning_rate=0.001, buffer_size=20000, learning_starts=256,

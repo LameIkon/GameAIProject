@@ -2,7 +2,7 @@
 from contextlib import closing
 import json
 import numpy as np
-from rbagent import move
+from rbagent import move as rb_move
 import hisss
 
 
@@ -71,15 +71,38 @@ def advance(game, action):
             actions.append(int(action)) # add primary snake
         else: # opponents
             opponent_state = json.loads(hisss.to_battlesnake_json(game, player=i))
-            opponent_action = move(opponent_state)
+            opponent_action = rb_move(opponent_state)
             actions.append(int(opponent_action))  # add opponent
 
     # Advance snakes states
+    #game.step(tuple(actions))
+    #is_dead = 0 not in game.players_alive()
     _, is_dead, _ = game.step(tuple(actions))
+    print(0 not in game.players_alive())
+
+    game_over = game.is_terminal()
+    won = game_over and not is_dead
 
     has_eaten = int(not is_dead and game.player_lengths()[0] > old_length)
-    reward = (-1.0 if is_dead else 1.0 if has_eaten else -0.01)
-    return reward, is_dead, has_eaten
+
+
+    reward = (
+        -1.0 if is_dead
+        else 1.0 if has_eaten
+        else 1.0 if won
+        else -0.01
+    )
+
+    """
+    Possible points to track:
+    if some percentage of body touches wall - points    
+    Opponents dying + points
+    largest body + points. if smaller - points
+    
+    
+    """
+
+    return reward, is_dead or game_over, has_eaten
 
 
 def rollout_moves(game):
