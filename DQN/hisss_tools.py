@@ -75,9 +75,9 @@ def advance(game, action):
             actions.append(int(opponent_action))  # add opponent
 
     # Advance snakes states
-    #game.step(tuple(actions))
-    #is_dead = 0 not in game.players_alive()
-    _, is_dead, _ = game.step(tuple(actions))
+    game.step(tuple(actions))
+    is_dead = 0 not in game.players_alive()
+    #_, is_dead, _ = game.step(tuple(actions))
     
 
     game_over = game.is_terminal()
