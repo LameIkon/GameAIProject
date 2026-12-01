@@ -44,8 +44,10 @@ def prepare_observation(state):
 
     this_board, own_snake = state["board"], state["you"]
 
+    ## List for opponent snakes
     opponents = []
-    
+
+    ## For collecting opponent snake info/data
     for snake in this_board["snakes"]:
         if snake["id"] == own_snake["id"]:
                 continue
@@ -57,11 +59,13 @@ def prepare_observation(state):
                 "length": snake["length"],
         })
 
+    ## Makes returning opponents snake length possible (Must be within -1.0 & 1.0)
     opponents_length = tuple(min(snake["length"]/100 ,1) for snake in opponents)
     opponents_length = (opponents_length + (0,0,0))[:3]
 
     #print(*opponents_length)
 
+    ## Makes returning our snake length possible
     our_snake_length = min(own_snake["length"]/100,1)
     #print("our_snake_length", our_snake_length)
 
@@ -75,6 +79,7 @@ def prepare_observation(state):
             for dx,dy in DELTAS]
     opponents_blocking = [False,False,False,False]
 
+    ## For checking if opponent snake is blocking any directions
     for snake in this_board["snakes"]:
         if snake["id"] == own_snake["id"]:
                 continue
