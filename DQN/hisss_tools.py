@@ -3,11 +3,14 @@ from contextlib import closing
 import json
 import numpy as np
 from rbagent import move as rb_move
+from dqn_battlesnake import  choose_move as dqn_choose_move
+from stable_baselines3 import DQN
 import hisss
 
 
 # HISSS order: up, right, down, left. All four moves are allowed, including collisions.
 MOVES = ("up", "right", "down", "left")
+MOVES_TO_ACTION = {"up": 0, "right": 1, "down": 2, "left": 3}
 DELTAS = ((0, 1), (1, 0), (0, -1), (-1, 0))
 TURN_LIMIT = 250
 
@@ -66,13 +69,28 @@ def advance(game, action):
 
     actions = [] # All snakes actions
 
+    step_count = 40000
+    threshold_steps = 10000
+    training_threshold_rb_agent = threshold_steps
+    training_threshold_dqn_agent_one = threshold_steps * 2
+    training_threshold_dqn_agent_two = threshold_steps * 3
+    training_threshold_dqn_agent_three = threshold_steps * 4
+    training_threshold_dqn_agent_four = threshold_steps * 5
+
     for i in game.players_at_turn(): # Snakes that will do a turn.
         if i == 0: # primary snake
             actions.append(int(action)) # add primary snake
-        else: # opponents
+        elif training_threshold_rb_agent >= step_count: # RB opponents
             opponent_state = json.loads(hisss.to_battlesnake_json(game, player=i))
             opponent_action = rb_move(opponent_state)
             actions.append(int(opponent_action))  # add opponent
+        else: # DQN opponents
+            model = DQN.load("C:\\Users\\johan\\Documents\\Repositories\\GameAIProject\\DQN\\results\\dqn_seed0_steps20000\\dqn.zip", device="cpu")
+            opponent_state = json.loads(hisss.to_battlesnake_json(game, player=i))
+            opponent_action = dqn_choose_move(opponent_state, model)
+            actions.append(int(MOVES_TO_ACTION[opponent_action]))  # add opponent
+
+
 
     # Advance snakes states
     game.step(tuple(actions))

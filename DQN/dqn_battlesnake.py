@@ -6,8 +6,7 @@ Then start a solo game in a second terminal using the CLI command in the README.
 """
 import argparse
 from stable_baselines3 import DQN
-from dqn_train import prepare_observation
-from hisss_tools import MOVES, serve
+from prep_observation import prepare_observation
 
 
 def choose_move(state, model):
@@ -21,11 +20,15 @@ def choose_move(state, model):
     3. Translate the action ID into the engine's vocabulary, e.g. 1 means "right".
        The server sends that direction back; the engine advances the game.
     """
+    MOVES = ("up", "right", "down", "left")
+
     action, _ = model.predict(prepare_observation(state), deterministic=True)
     return MOVES[int(action)]
 
 
 if __name__ == "__main__":
+    from hisss_tools import serve
+
     parser = argparse.ArgumentParser()
     parser.add_argument("--model", default="results/dqn_seed0_steps20000/dqn.zip")
     parser.add_argument("--port", type=int, default=8006)
