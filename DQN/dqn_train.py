@@ -157,8 +157,7 @@ def train(seed, steps, folder):
             ##raise NotImplementedError("Train your agent here.")
             model.learn(total_timesteps=block_steps, reset_num_timesteps=False)
             steps_left -= block_steps
-
-            if threshold_save_agent >= steps:
+            if threshold_save_agent >= steps-steps_left:
                 threshold_save_agent += threshold_save_increment
                 model.save(folder / f"sparring_dqn.zip")
                 global sparring_partner
