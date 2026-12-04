@@ -67,6 +67,7 @@ def from_battlesnake(state):
 
 def advance(game, action, step, sparring_partner):
     old_length = game.player_lengths()[0]
+    old_snakes_alive = game.players_alive()
 
     actions = [] # All snakes actions
 
@@ -97,11 +98,14 @@ def advance(game, action, step, sparring_partner):
     game_over = game.is_terminal()
     won = game_over and not is_dead
 
+
     has_eaten = int(not is_dead and game.player_lengths()[0] > old_length)
+    opponent_killed = int(not is_dead and game.players_alive() < old_snakes_alive)
 
 
     reward = (
         -1.0 if is_dead
+        else 10.0 if opponent_killed
         else 1.0 if has_eaten
         else 1.0 if won
         else -0.01
@@ -109,7 +113,7 @@ def advance(game, action, step, sparring_partner):
 
     """
     Possible points to track:
-    if some percentage of body touches wall - points    
+    if some percentage of body touches wall -points    
     Opponents dying + points
     largest body + points. if smaller - points
     
@@ -133,7 +137,7 @@ def replay(policy, seed, gif, title):
     from PIL import Image, ImageDraw
     frames, apples, total = [], 0, 0.
     real_rng = np.random.default_rng(seed)
-    sparring_partner = DQN.load("C:\\Users\\johan\\Documents\\Repositories\\GameAIProject\\DQN\\results\\dqn_seed0_steps20000\\sparring_dqn.zip", device="cpu")
+    sparring_partner = DQN.load("C:\\Users\\Troels\\UNI\\Master\\FirstSemester\\GameAI\\GameAIProject\\DQN\\results\\dqn_seed0_steps20000\\sparring_dqn.zip", device="cpu")
 
     with closing(new_game(seed)) as game:
         for turn in range(TURN_LIMIT + 1):
