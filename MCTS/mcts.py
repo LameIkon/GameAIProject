@@ -194,7 +194,7 @@ if __name__ == "__main__":
         mcts.py --mode hisss
     """
     parser = argparse.ArgumentParser()
-    parser.add_argument("--mode", choices=["hisss", "battlesnake"], default="battlesnake")
+    parser.add_argument("--mode", choices=["hisss", "battlesnake"], default="battlesnake") # replace value with either "battlesnake" or "hisss"
     parser.add_argument("--iterations", type=int, default=64)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--port", type=int, default=8006)

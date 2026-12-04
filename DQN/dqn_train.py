@@ -213,7 +213,7 @@ def visualize(model, history, folder, seed):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--steps", type=int, default=20000)
+    parser.add_argument("--steps", type=int, default=200000)
     parser.add_argument("--seed", type=int, default=0)
     args = parser.parse_args()
     if args.steps <= 0 or args.steps % 4 or args.seed < 0:

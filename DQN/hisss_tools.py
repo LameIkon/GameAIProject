@@ -72,7 +72,7 @@ def advance(game, action, step, sparring_partner):
     actions = [] # All snakes actions
 
     step_count = step
-    threshold_steps = 10000 # How long we will train with rule based agents. Remember to update in dqn.train also
+    threshold_steps = 100000 # How long we will train with rule based agents. Remember to update in dqn.train also
 
     for i in game.players_at_turn(): # Snakes that will do a turn.
         if i == 0: # primary snake
