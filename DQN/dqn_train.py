@@ -16,6 +16,7 @@ from hisss_tools import DELTAS, TURN_LIMIT, new_game, board, advance, replay
 from prep_observation import prepare_observation
 
 observation_number = 15
+sparring_partner = None
 
 class SoloEnv(gym.Env):
     """Stable Baselines3 requires the game to use the Gymnasium framework.
@@ -91,7 +92,7 @@ class MultiEnv(gym.Env):
 
     def step(self, action):
         """Apply one move and return (next observation, reward, terminated, truncated, info)."""
-        reward, dead, ate = advance(self.game, action)
+        reward, dead, ate = advance(self.game, action, self.steps, sparring_partner)
         self.steps += 1
         self.score += reward
         self.apples += ate
@@ -143,7 +144,11 @@ def train(seed, steps, folder):
         raise NotImplementedError("Set the model two lines above.")
     try:
         steps_left = steps
+        threshold_save_agent = 10000 # when we want to save copy of dqn agent
+        threshold_save_increment = 5000
+
         number_of_blocks = ceil(steps / 1000)
+        folder.mkdir(parents=True, exist_ok=True)
         for _ in range(number_of_blocks):
             block_steps = min(1000, steps_left)
             # TODO 1.2: Replace the exception with a call to the model's learn method.
@@ -153,7 +158,11 @@ def train(seed, steps, folder):
             model.learn(total_timesteps=block_steps, reset_num_timesteps=False)
             steps_left -= block_steps
 
-            model.save(folder / "sparring_dqn.zip")
+            if threshold_save_agent >= steps:
+                threshold_save_agent += threshold_save_increment
+                model.save(folder / f"sparring_dqn.zip")
+                global sparring_partner
+                sparring_partner = DQN.load(folder / f"sparring_dqn.zip")
 
             # Report on the average performance in the last 20 recently completed games
             recent = env.history[-20:]
@@ -162,7 +171,7 @@ def train(seed, steps, folder):
                 print(f"{model.num_timesteps} steps trained | {steps_left} steps left | last {len(recent)} episodes: "
                       f"return {means[1]:.2f}, apples {means[2]:.1f}, turns {means[3]:.1f}")
         # The deployment script reads dqn.zip. The CSV keeps one row per finished game.
-        folder.mkdir(parents=True, exist_ok=True)
+
         # TODO 2.2: replace the name of the model to be saved once you added PPO above
         model.save(folder/"dqn.zip")
         with (folder/"training.csv").open("w", newline="") as f:
