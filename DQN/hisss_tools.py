@@ -137,7 +137,7 @@ def replay(policy, seed, gif, title):
     from PIL import Image, ImageDraw
     frames, apples, total = [], 0, 0.
     real_rng = np.random.default_rng(seed)
-    sparring_partner = DQN.load("C:\\Users\\Troels\\UNI\\Master\\FirstSemester\\GameAI\\GameAIProject\\DQN\\results\\dqn_seed0_steps20000\\sparring_dqn.zip", device="cpu")
+    sparring_partner = DQN.load("C:\\Users\\johan\\Documents\\Repositories\\GameAIProject\\DQN\\results\\dqn_seed0_steps20000\\sparring_dqn.zip", device="cpu")
 
     with closing(new_game(seed)) as game:
         for turn in range(TURN_LIMIT + 1):
@@ -174,7 +174,7 @@ def replay(policy, seed, gif, title):
             action = policy(game)
             # Simulations may consume native random draws: give real play its own seed stream.
             seed_native(real_rng.integers(2**31-1))
-            reward, _, ate = advance(game, action, 91000, sparring_partner) # remember to change step count to display in gif replay
+            reward, _, ate = advance(game, action, 1, sparring_partner) # remember to change step count to display in gif replay
             apples += ate
             total += reward
             if game.is_terminal():

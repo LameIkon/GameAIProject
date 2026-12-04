@@ -27,4 +27,4 @@ sparring_partner = DQN.load("C:\\Users\\johan\\Documents\\Repositories\\GameAIPr
 remember to update dqn_seed0_steps to the right folder name in the replay definition
 
 Under advance step
-threshold_steps -- Set its value for when we switch from a rule based agent to a dqn agent.
+threshold_steps -- Set its value for when we switch from a rule based agent to a dqn agent. switching depends on the threshold_save_agent
