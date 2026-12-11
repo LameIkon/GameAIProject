@@ -214,7 +214,7 @@ def visualize(model, history, folder, seed):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--steps", type=int, default=10000)
+    parser.add_argument("--steps", type=int, default=100000)
     parser.add_argument("--seed", type=int, default=0)
     args = parser.parse_args()
     if args.steps <= 0 or args.steps % 4 or args.seed < 0:
@@ -274,5 +274,5 @@ if __name__ == "__main__":
             else:
                 DRAWS += 1
 
-        print(f"Replay: {turn} turns, return {total:.2f}, wins {WINS}/{DRAWS}/{LOSSES} losses")
+        print(f"Replay: {turn} turns, return {total:.2f}, wins: {WINS}, Draws: {DRAWS} Losses: {LOSSES}")
 
