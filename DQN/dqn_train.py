@@ -12,10 +12,11 @@ from pathlib import Path
 import gymnasium as gym
 import numpy as np
 from stable_baselines3 import DQN
-from hisss_tools import DELTAS, TURN_LIMIT, new_game, board, advance, replay
+from hisss_tools import DELTAS, TURN_LIMIT, new_game, board, advance, replay, seed_native
 from prep_observation import prepare_observation
+from contextlib import closing
 
-observation_number = 15
+observation_number = 625
 sparring_partner = None
 
 class SoloEnv(gym.Env):
@@ -145,7 +146,7 @@ def train(seed, steps, folder):
     try:
         steps_left = steps
         threshold_save_agent = 10000 # when we want to save copy of dqn agent
-        threshold_save_increment = 5000
+        threshold_save_increment = 5000 # subsequent threshold for getting a new agent
 
         number_of_blocks = ceil(steps / 1000)
         folder.mkdir(parents=True, exist_ok=True)
@@ -213,12 +214,65 @@ def visualize(model, history, folder, seed):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--steps", type=int, default=200000)
+    parser.add_argument("--steps", type=int, default=10000)
     parser.add_argument("--seed", type=int, default=0)
     args = parser.parse_args()
     if args.steps <= 0 or args.steps % 4 or args.seed < 0:
         parser.error("Use a positive multiple of four steps and a nonnegative seed.")
     # Change --seed to repeat the experiment; each seed and budget gets its own folder.
     folder = Path("results")/f"dqn_seed{args.seed}_steps{args.steps}"
-    model, history = train(args.seed, args.steps, folder)
+    model, history = train(args.seed, args.steps, folder) # you can comment this out and assign the model directly if want to use same model
     visualize(model, history, folder, args.seed)
+
+    # eval code
+    NR_RUNS = 10
+    WINS = 0
+    DRAWS = 0
+    LOSSES = 0
+
+    for i in range(NR_RUNS):
+        from PIL import Image, ImageDraw
+
+        total = 0.
+        seed = i
+        real_rng = np.random.default_rng(seed)
+
+        # Uncomment this only if we want to use a already trained model. remember to comment out: model, history = train(args.seed, args.steps, folder), a bit above
+        #model = DQN.load("C:\\Users\\johan\\Documents\\Repositories\\GameAIProject\\DQN\\results\\dqn_seed1_steps20000\\sparring_dqn.zip", device="cpu")
+
+
+        sparring_partner = DQN.load(
+            "C:\\Users\\johan\\Documents\\Repositories\\GameAIProject\\DQN\\results\\dqn_seed1_steps20000\\sparring_dqn.zip",
+            device="cpu")
+
+        def greedy(game):
+            action, _ = model.predict(prepare_observation(board(game)), deterministic=True)
+            return int(action)
+        policy = greedy
+
+        with closing(new_game(seed)) as game:
+            for turn in range(TURN_LIMIT + 1):
+                state = board(game)
+                live = bool(state["board"]["snakes"])
+
+                if not live or turn == TURN_LIMIT:
+                    break
+                action = policy(game)
+                # Simulations may consume native random draws: give real play its own seed stream.
+                seed_native(real_rng.integers(2 ** 31 - 1))
+                reward, _, ate = advance(game, action, 1,
+                                         sparring_partner)  # remember to change step count to display in gif replay
+                total += reward
+                if game.is_terminal():
+                    if game.num_players_alive() == 0:
+                        DRAWS += 1
+                    elif 0 in game.players_alive() and game.num_players_alive() == 1:
+                        WINS += 1
+                    else:
+                        LOSSES += 1
+                    break
+            else:
+                DRAWS += 1
+
+        print(f"Replay: {turn} turns, return {total:.2f}, wins {WINS}/{DRAWS}/{LOSSES} losses")
+

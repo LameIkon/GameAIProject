@@ -1,4 +1,5 @@
 import numpy as np
+from fontTools.designspaceLib.types import clamp
 
 DELTAS = ((0, 1), (1, 0), (0, -1), (-1, 0))
 
@@ -6,14 +7,18 @@ DELTAS = ((0, 1), (1, 0), (0, -1), (-1, 0))
 def prepare_observation(state):
     # Convert one Battlesnake board dictionary into the seven inputs of our network.
     """
-    Opponents pos = nej
-    Opponent head = skal have
-    size of body = done
-    size of opponents = done
-
+    nearest opponent head
+    number of food available
+    distance to nearest wall
+    turns taken
 
     """
     this_board, own_snake = state["board"], state["you"]
+
+    """
+    Board representation: 5 channels x 11 x 11 = 605 values (11 is the board size)
+    """
+    board_representation = get_board_representation(this_board, own_snake).flatten()
 
     ## List for opponent snakes
     opponents = []
@@ -30,46 +35,122 @@ def prepare_observation(state):
             "length": snake["length"],
         })
 
-    ## Makes returning opponents snake length possible (Must be within -1.0 & 1.0)
+    ## Makes returning opponents snake length possible (Must be within -1.0 & 1.0) (3 values)
     opponents_length = tuple(min(snake["length"] / 100, 1) for snake in opponents)
     opponents_length = (opponents_length + (0, 0, 0))[:3]
 
-    # print(*opponents_length)
 
-    ## Makes returning our snake length possible
+    ## Own snake length (1 value)
     our_snake_length = min(own_snake["length"] / 100, 1)
-    # print("our_snake_length", our_snake_length)
 
-    x, y = own_snake["head"]["x"], own_snake["head"]["y"]
+
+    own_head_x, own_head_y = own_snake["head"]["x"], own_snake["head"]["y"]
     body = [(p["x"], p["y"]) for p in own_snake["body"]]
-    # HISSS may omit repeated tail cells; the official API includes them.
-    # A single tail tip vacates its cell on the next move. A stacked tip stays blocked.
-
     blocked = body if len(body) < own_snake["length"] else body[:-1]
     own_moves_safe = [
-        0 <= x + dx < this_board["width"] and 0 <= y + dy < this_board["height"] and (x + dx, y + dy) not in blocked
+        0 <= own_head_x + dx < this_board["width"]
+        and 0 <= own_head_y + dy < this_board["height"]
+        and (own_head_x + dx, own_head_y + dy)
+        not in blocked
         for dx, dy in DELTAS]
-    opponents_blocking = [False, False, False, False]
 
-    ## For checking if opponent snake is blocking any directions
+
+    # Closest food
+    food = min(this_board["food"], key=lambda p: (abs(p["x"] - own_head_x) + abs(p["y"] - own_head_y), p["x"], p["y"]),
+               default=own_snake["head"])
+
+    # food Count
+    food_count = clamp(len(this_board["food"]) / 10, 0, 1)
+
+    # Check if opponent body is blocking own snakes head
+    opponents_blocking = [False, False, False, False]
+    for body_part in own_snake["body"]:
+        if own_snake["head"]["y"] == body_part["y"]:
+            if own_snake["head"]["x"] + 1 == body_part["x"]:
+                opponents_blocking[1] = True
+            if own_snake["head"]["x"] - 1 == body_part["x"]:
+                opponents_blocking[3] = True
+        if own_snake["head"]["x"] == body_part["x"]:
+            if own_snake["head"]["y"] + 1 == body_part["y"]:
+                opponents_blocking[0] = True
+            if own_snake["head"]["y"] - 1 == body_part["y"]:
+                opponents_blocking[2] = True
+
+    # Wall distance (4 values)
+    wall_distances = [
+        own_head_x / (this_board["width"] - 1),
+        (this_board["width"] - 1 - own_head_x) / (this_board["width"] - 1),
+        own_head_y / (this_board["height"] - 1),
+        (this_board["height"] - 1 - own_head_y) / (this_board["height"] - 1)
+    ]
+
+
+    additional_features = np.array([
+
+        # Own body blocking (4 values)
+        *own_moves_safe,
+
+        # Opponents blocking (4 values)
+        *opponents_blocking,
+
+        # nearest food direction (2 values)
+        (food["x"] - own_head_x) / (this_board["width"] - 1),
+        (food["y"] - own_head_y) / (this_board["height"] - 1),
+
+        # amount of food (1 value)
+        food_count,
+
+        # Own health (1 value)
+        own_snake["health"] / 100,
+
+        # Opponent lengths (3 values)
+        *opponents_length,
+
+        # Our length (1 value)
+        our_snake_length,
+
+        # Distance to wall (4 values)
+        *wall_distances
+
+    ]).astype(np.float32)
+
+    return  np.concatenate((board_representation, additional_features)).astype(np.float32)
+
+def get_board_representation(this_board, own_snake):
+    width, height = this_board["width"], this_board["height"]
+
+    """
+    This function is designed to figure out which part of the board is occupied by something or not.
+    -   0 means the space is empty
+    -   1 means the space is occupied
+    """
+
+    # Board channels
+    board = np.zeros((5, height, width), dtype=np.float32) # Board of 6 arrays with a matrix shape based on height and width
+
+    # Channel 0: Own Head
+    own_head_x, own_head_y = own_snake["head"]["x"], own_snake["head"]["y"]
+    board[0, own_head_y, own_head_x] = 1
+
+    # Channel 1: Own Body
+    for part in own_snake["body"]:
+        board[1, part["y"], part["x"]] = 1
+
+    # Channel 2 and 3: Enemy head and body
     for snake in this_board["snakes"]:
         if snake["id"] == own_snake["id"]:
             continue
-        for body_part in snake["body"]:
-            if own_snake["head"]["y"] == body_part["y"]:
-                if own_snake["head"]["x"] + 1 == body_part["x"]:
-                    opponents_blocking[1] = True
-                if own_snake["head"]["x"] - 1 == body_part["x"]:
-                    opponents_blocking[3] = True
-            if own_snake["head"]["x"] == body_part["x"]:
-                if own_snake["head"]["y"] + 1 == body_part["y"]:
-                    opponents_blocking[0] = True
-                if own_snake["head"]["y"] - 1 == body_part["y"]:
-                    opponents_blocking[2] = True
 
-    food = min(this_board["food"], key=lambda p: (abs(p["x"] - x) + abs(p["y"] - y), p["x"], p["y"]),
-               default=own_snake["head"])
+        # Enemy head
+        enemy_head_x, enemy_head_y = snake["head"]["x"], snake["head"]["y"]
+        board[2, enemy_head_y, enemy_head_x] = 1
 
-    return np.array(
-        [*own_moves_safe, (food["x"] - x) / (this_board["width"] - 1), (food["y"] - y) / (this_board["height"] - 1),
-         own_snake["health"] / 100, *opponents_length, our_snake_length, *tuple(opponents_blocking)], dtype=np.float32)
+        # Enemy body
+        for body in snake["body"]:
+            board[3, body["y"], body["x"]] = 1
+
+    # Channel 4: Food
+    for food in this_board["food"]:
+        board[4, food["y"], food["x"]] = 1
+
+    return board

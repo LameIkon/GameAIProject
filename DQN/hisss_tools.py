@@ -99,14 +99,14 @@ def advance(game, action, step, sparring_partner):
     won = game_over and not is_dead
 
 
-    has_eaten = int(not is_dead and game.player_lengths()[0] > old_length)
+    ate_apple = int(not is_dead and game.player_lengths()[0] > old_length)
     opponent_killed = int(not is_dead and game.players_alive() < old_snakes_alive)
 
 
     reward = (
         -1.0 if is_dead
-        else 10.0 if opponent_killed
-        else 1.0 if has_eaten
+        else 0.8 if opponent_killed
+        else 0.1 if ate_apple
         else 1.0 if won
         else -0.01
     )
@@ -120,7 +120,7 @@ def advance(game, action, step, sparring_partner):
     
     """
 
-    return reward, is_dead or game_over, has_eaten
+    return reward, is_dead or game_over, ate_apple
 
 
 def rollout_moves(game):
@@ -137,7 +137,7 @@ def replay(policy, seed, gif, title):
     from PIL import Image, ImageDraw
     frames, apples, total = [], 0, 0.
     real_rng = np.random.default_rng(seed)
-    sparring_partner = DQN.load("C:\\Users\\johan\\Documents\\Repositories\\GameAIProject\\DQN\\results\\dqn_seed0_steps20000\\sparring_dqn.zip", device="cpu")
+    sparring_partner = DQN.load("C:\\Users\\johan\\Documents\\Repositories\\GameAIProject\\DQN\\results\\dqn_seed1_steps20000\\sparring_dqn.zip", device="cpu")
 
     with closing(new_game(seed)) as game:
         for turn in range(TURN_LIMIT + 1):

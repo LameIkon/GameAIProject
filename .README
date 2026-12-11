@@ -17,6 +17,10 @@ To run DQN agent:
 When in folder type the following
 python dqn_battlesnake.py --model results/dqn_seed0_steps20000/dqn.zip --port 8006
 
+To train DQN agent:
+python dqn_train.py --seed 0 --steps 20000
+tell what seed and amount of steps wanted
+
 Under dqn_train.py:
 The following variables
     threshold_save_agent -- the threshold for when to save the agent
