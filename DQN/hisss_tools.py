@@ -88,6 +88,8 @@ def advance(game, action, step, sparring_partner):
             opponent_action = dqn_choose_move(opponent_state, model)
             actions.append(int(MOVES_TO_ACTION[opponent_action]))  # add opponent
 
+    game_state = game.get_state()
+    old_player_head_x, old_player_head_y = game_state.snake_pos[0][0]
 
     # Advance snakes states
     some_data = game.step(tuple(actions))
@@ -109,7 +111,6 @@ def advance(game, action, step, sparring_partner):
 
     # Player snake position
     #snake_body_position = []
-    game_state = game.get_state()
     board_size = np.zeros((12, 12), dtype=np.float32)
     for row, col in game_state.snake_pos[0]:
         #snake_body_position.append((row, col))
@@ -136,6 +137,36 @@ def advance(game, action, step, sparring_partner):
             wall_touching_reward = -0.01
 
 
+    food_positions = game_state.food_pos
+
+    new_player_head_x, new_player_head_y = game_state.snake_pos[0][0]
+
+    food_distance_reward = 0
+    closest_food = [0,0]
+    closest_food_distance = 10000
+
+    for food_x, food_y in food_positions:
+        food_distance_x = abs(food_x - old_player_head_x)
+        food_distance_y = abs(food_y - old_player_head_y)
+
+        food_distance = food_distance_x + food_distance_y
+
+        if food_distance < closest_food_distance:
+            closest_food_distance = food_distance
+            closest_food.insert(0, food_x)
+            closest_food.insert(1, food_y)
+
+    food_distance_x = abs(closest_food[0] - new_player_head_x)
+    food_distance_y = abs(closest_food[1] - new_player_head_y)
+
+    food_distance = food_distance_x + food_distance_y
+
+    if closest_food_distance < food_distance: # we moved away from food
+        food_distance_reward = -0.03
+    #else: # we moved closer to the food!
+        #food_distance_reward = 0
+
+
 
     game_over = game.is_terminal()
     won = game_over and not is_dead
@@ -149,12 +180,12 @@ def advance(game, action, step, sparring_partner):
         else 1.0 if won
         #else 0.8 if opponent_killed
         else 0.8 if ate_apple
-        else -0.03
+        else -0.01
     )
 
     # combine rewards with some constant factors
     if not won:
-        reward = reward #+ length_reward #+ wall_touching_reward
+        reward = reward + food_distance_reward #+ length_reward #+ wall_touching_reward
 
     """
     Possible points to track:
@@ -182,7 +213,7 @@ def replay(policy, seed, gif, title):
     from PIL import Image, ImageDraw
     frames, apples, total = [], 0, 0.
     real_rng = np.random.default_rng(seed)
-    sparring_partner = DQN.load("C:\\Users\\johan\\Documents\\GitHub\\GameAIProject\\DQN\\results\\dqn_seed3_steps100000\\sparring_dqn.zip", device="cpu")
+    sparring_partner = DQN.load("C:\\Users\\johan\\Documents\\GitHub\\GameAIProject\\DQN\\results\\dqn_seed3_steps1000000\\sparring_dqn.zip", device="cpu")
     with closing(new_game(seed)) as game:
         for turn in range(TURN_LIMIT + 1):
             state = board(game)

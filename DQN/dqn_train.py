@@ -155,7 +155,7 @@ def train(seed, steps, folder):
         threshold_save_agent = 10000 # when we want to save copy of dqn agent
         threshold_save_increment = 5000 # subsequent threshold for getting a new agent
 
-        number_of_blocks = ceil(steps / 1000)
+        number_of_blocks = ceil(steps / 2000)
         folder.mkdir(parents=True, exist_ok=True)
         for _ in range(number_of_blocks):
             block_steps = min(1000, steps_left)
@@ -221,7 +221,7 @@ def visualize(model, history, folder, seed):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--steps", type=int, default=100000)
+    parser.add_argument("--steps", type=int, default=1000000)
     parser.add_argument("--seed", type=int, default=3)
     args = parser.parse_args()
     if args.steps <= 0 or args.steps % 4 or args.seed < 0:
@@ -249,7 +249,7 @@ if __name__ == "__main__":
 
 
         sparring_partner = DQN.load(
-            "C:\\Users\\johan\\Documents\\GitHub\\GameAIProject\\DQN\\results\\dqn_seed3_steps100000\\sparring_dqn.zip", device="cpu")
+            "C:\\Users\\johan\\Documents\\GitHub\\GameAIProject\\DQN\\results\\dqn_seed3_steps1000000\\sparring_dqn.zip", device="cpu")
 
         def greedy(game):
             action, _ = model.predict(prepare_observation(board(game)), deterministic=True)
