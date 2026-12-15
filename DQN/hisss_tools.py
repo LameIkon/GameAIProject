@@ -25,7 +25,7 @@ def new_game(seed):
     import hisss
     seed_native(seed)
     return hisss.BattleSnakeGame(hisss.BattleSnakeConfig(
-        w=11, h=11, num_players=4, min_food=1, food_spawn_chance=0, all_actions_legal=True))
+        w=11, h=11, num_players=1, min_food=1, food_spawn_chance=0, all_actions_legal=True))
 
 
 def board(game):
@@ -148,13 +148,13 @@ def advance(game, action, step, sparring_partner):
         -1.0 if is_dead
         else 1.0 if won
         #else 0.8 if opponent_killed
-        else 0.1 if ate_apple
-        else -0.01
+        else 0.8 if ate_apple
+        else -0.03
     )
 
     # combine rewards with some constant factors
     if not won:
-        reward = reward + length_reward + wall_touching_reward
+        reward = reward #+ length_reward #+ wall_touching_reward
 
     """
     Possible points to track:

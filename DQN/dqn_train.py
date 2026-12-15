@@ -16,7 +16,7 @@ from hisss_tools import DELTAS, TURN_LIMIT, new_game, board, advance, replay, se
 from prep_observation import prepare_observation
 from contextlib import closing
 
-observation_number = 625
+observation_number = 11
 sparring_partner = None
 
 class SoloEnv(gym.Env):
@@ -133,14 +133,14 @@ def train(seed, steps, folder):
     # The two hidden layers have 32 neurons each. After collecting initial experience,
     # SB3 trains every four moves. Epsilon stays at 0.15 so the snake keeps exploring.
     options = dict(device="cpu",
-                   learning_rate=0.015,
-                   buffer_size=100000,
+                   learning_rate=0.0001,
+                   buffer_size=1000000,
                    learning_starts=256,
-                   gamma=0.95,
+                   gamma=0.99,
                    train_freq=4,
-                   target_update_interval=250,
-                   exploration_initial_eps=1,
-                   exploration_final_eps=0.02,
+                   target_update_interval=10000,
+                   exploration_initial_eps=1.0,
+                   exploration_final_eps=0.05,
                    policy_kwargs=dict(net_arch=[32,32])
                    )
     # TODO 1.1: Replace None with an SB3 DQN. Give it "MlpPolicy", our env and seed,
