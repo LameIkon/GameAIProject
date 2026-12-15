@@ -55,7 +55,9 @@ def from_battlesnake(state):
         init_turns_played=state["turn"], init_snake_pos={0:xy(s["body"])},
         init_snake_len=[s["length"]], init_snake_health=[s["health"]],
         init_food_pos=food, min_food=min(len(food), rules.get("minimumFood", 1)),
-        food_spawn_chance=rules.get("foodSpawnChance", 15)))
+        food_spawn_chance=rules.get("foodSpawnChance", 15),
+        #view_radius=5 # Added this, its for blackout gamemode
+    ))
     if minimum > len(food):
         # HISSS validates initial food count separately from the next-turn spawn rule.
         # Keep this exact board, then reinitialise with its actual future minimum.
@@ -63,7 +65,6 @@ def from_battlesnake(state):
         game.cfg.min_food = minimum
         game.set_state(current)
     return game
-
 
 def advance(game, action, step, sparring_partner):
     old_length = game.player_lengths()[0]
@@ -88,16 +89,56 @@ def advance(game, action, step, sparring_partner):
             actions.append(int(MOVES_TO_ACTION[opponent_action]))  # add opponent
 
 
-
     # Advance snakes states
-    game.step(tuple(actions))
+    some_data = game.step(tuple(actions))
     is_dead = 0 not in game.players_alive()
     #_, is_dead, _ = game.step(tuple(actions))
-    
+
+    # Opponents length
+    length_reward = 0.4 # We consider ourselves the biggest to begin with
+    for i, opponent_length in enumerate(game.player_lengths()):
+        if i == 0:
+            continue # Skip own player
+
+        # If any opponents are bigger than us, then we consider it a negative
+        if game.player_lengths()[0] <= opponent_length:
+            length_reward -= 0.1
+            break
+
+    # Check if player is touching walls
+
+    # Player snake position
+    #snake_body_position = []
+    game_state = game.get_state()
+    board_size = np.zeros((12, 12), dtype=np.float32)
+    for row, col in game_state.snake_pos[0]:
+        #snake_body_position.append((row, col))
+        board_size[row, col] = 1 # these spots are occupied by our snake
+
+
+    # Board setup
+    top_side = board_size[0, :]
+    bottom_side = board_size[-1, :]
+    left_side = board_size[:, 0]
+    right_side = board_size[:, -1]
+
+    #print(f"top: {np.sum(top_side)}, bot: {np.sum(bottom_side)}, left: {np.sum(left_side)}, right: {np.sum(right_side)}")
+
+    total_count = np.sum(top_side) + np.sum(bottom_side) + np.sum(left_side) + np.sum(right_side)
+
+    wall_touching_reward = 0
+    if total_count >= 3:
+        #print(f"{total_count} of our body touches a wall at step number {step_count}!")
+
+        # Check if some percentage of body is touching wall and only count if snake is larger than 5
+        wall_touching_threshold = total_count / game.player_lengths()[0]
+        if wall_touching_threshold >= 0.2 and game.player_lengths()[0] >= 5:
+            wall_touching_reward = -0.01
+
+
 
     game_over = game.is_terminal()
     won = game_over and not is_dead
-
 
     ate_apple = int(not is_dead and game.player_lengths()[0] > old_length)
     opponent_killed = int(not is_dead and game.players_alive() < old_snakes_alive)
@@ -105,11 +146,15 @@ def advance(game, action, step, sparring_partner):
 
     reward = (
         -1.0 if is_dead
-        else 0.8 if opponent_killed
-        else 0.1 if ate_apple
         else 1.0 if won
+        #else 0.8 if opponent_killed
+        else 0.1 if ate_apple
         else -0.01
     )
+
+    # combine rewards with some constant factors
+    if not won:
+        reward = reward + length_reward + wall_touching_reward
 
     """
     Possible points to track:
@@ -137,8 +182,7 @@ def replay(policy, seed, gif, title):
     from PIL import Image, ImageDraw
     frames, apples, total = [], 0, 0.
     real_rng = np.random.default_rng(seed)
-    sparring_partner = DQN.load("C:\\Users\\johan\\Documents\\Repositories\\GameAIProject\\DQN\\results\\dqn_seed1_steps20000\\sparring_dqn.zip", device="cpu")
-
+    sparring_partner = DQN.load("C:\\Users\\johan\\Documents\\GitHub\\GameAIProject\\DQN\\results\\dqn_seed3_steps100000\\sparring_dqn.zip", device="cpu")
     with closing(new_game(seed)) as game:
         for turn in range(TURN_LIMIT + 1):
             state = board(game)
@@ -174,7 +218,7 @@ def replay(policy, seed, gif, title):
             action = policy(game)
             # Simulations may consume native random draws: give real play its own seed stream.
             seed_native(real_rng.integers(2**31-1))
-            reward, _, ate = advance(game, action, 1, sparring_partner) # remember to change step count to display in gif replay
+            reward, _, ate = advance(game, action, 1111111, sparring_partner) # remember to change step count to display which agent in gif replay
             apples += ate
             total += reward
             if game.is_terminal():

@@ -132,10 +132,17 @@ def train(seed, steps, folder):
     env = MultiEnv()
     # The two hidden layers have 32 neurons each. After collecting initial experience,
     # SB3 trains every four moves. Epsilon stays at 0.15 so the snake keeps exploring.
-    options = dict(device="cpu", learning_rate=0.001, buffer_size=20000, learning_starts=256,
-                   gamma=0.95, train_freq=4, target_update_interval=250,
-                   exploration_initial_eps=0.15, exploration_final_eps=0.15,
-                   policy_kwargs=dict(net_arch=[32,32]))
+    options = dict(device="cpu",
+                   learning_rate=0.015,
+                   buffer_size=100000,
+                   learning_starts=256,
+                   gamma=0.95,
+                   train_freq=4,
+                   target_update_interval=250,
+                   exploration_initial_eps=1,
+                   exploration_final_eps=0.02,
+                   policy_kwargs=dict(net_arch=[32,32])
+                   )
     # TODO 1.1: Replace None with an SB3 DQN. Give it "MlpPolicy", our env and seed,
     # TODO 2.1: Try to replace DQN with PPO and see if it does better after training
     # and unpack options as keyword arguments. Create it once so it retains experience.
@@ -215,7 +222,7 @@ def visualize(model, history, folder, seed):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--steps", type=int, default=100000)
-    parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--seed", type=int, default=3)
     args = parser.parse_args()
     if args.steps <= 0 or args.steps % 4 or args.seed < 0:
         parser.error("Use a positive multiple of four steps and a nonnegative seed.")
@@ -242,8 +249,7 @@ if __name__ == "__main__":
 
 
         sparring_partner = DQN.load(
-            "C:\\Users\\johan\\Documents\\Repositories\\GameAIProject\\DQN\\results\\dqn_seed1_steps20000\\sparring_dqn.zip",
-            device="cpu")
+            "C:\\Users\\johan\\Documents\\GitHub\\GameAIProject\\DQN\\results\\dqn_seed3_steps100000\\sparring_dqn.zip", device="cpu")
 
         def greedy(game):
             action, _ = model.predict(prepare_observation(board(game)), deterministic=True)
