@@ -157,7 +157,8 @@ def train(seed, steps, folder):
 
         number_of_blocks = ceil(steps / 2000)
         folder.mkdir(parents=True, exist_ok=True)
-        for _ in range(number_of_blocks):
+        #for _ in range(number_of_blocks):
+        while steps_left > 0:
             block_steps = min(1000, steps_left)
             # TODO 1.2: Replace the exception with a call to the model's learn method.
             # Use block_steps for total_timesteps; the last block may be shorter. Set
@@ -175,8 +176,8 @@ def train(seed, steps, folder):
             recent = env.history[-20:]
             if recent:
                 means = np.mean(recent, axis=0)
-                print(f"{model.num_timesteps} steps trained | {steps_left} steps left | last {len(recent)} episodes: "
-                      f"return {means[1]:.2f}, apples {means[2]:.1f}, turns {means[3]:.1f}")
+                print(f"{model.num_timesteps} steps trained | {steps_left} steps left | average of last {len(recent)} episodes: "
+                      f"score {means[1]:.2f}, apples {means[2]:.1f}, turns {means[3]:.1f}")
         # The deployment script reads dqn.zip. The CSV keeps one row per finished game.
 
         # TODO 2.2: replace the name of the model to be saved once you added PPO above
@@ -221,7 +222,7 @@ def visualize(model, history, folder, seed):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--steps", type=int, default=1000000)
+    parser.add_argument("--steps", type=int, default=2000000)
     parser.add_argument("--seed", type=int, default=3)
     args = parser.parse_args()
     if args.steps <= 0 or args.steps % 4 or args.seed < 0:
@@ -249,7 +250,7 @@ if __name__ == "__main__":
 
 
         sparring_partner = DQN.load(
-            "C:\\Users\\johan\\Documents\\GitHub\\GameAIProject\\DQN\\results\\dqn_seed3_steps1000000\\sparring_dqn.zip", device="cpu")
+            "C:\\Users\\johan\\Documents\\GitHub\\GameAIProject\\DQN\\results\\dqn_seed3_steps2000000\\sparring_dqn.zip", device="cpu")
 
         def greedy(game):
             action, _ = model.predict(prepare_observation(board(game)), deterministic=True)

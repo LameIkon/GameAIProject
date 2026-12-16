@@ -213,7 +213,7 @@ def replay(policy, seed, gif, title):
     from PIL import Image, ImageDraw
     frames, apples, total = [], 0, 0.
     real_rng = np.random.default_rng(seed)
-    sparring_partner = DQN.load("C:\\Users\\johan\\Documents\\GitHub\\GameAIProject\\DQN\\results\\dqn_seed3_steps1000000\\sparring_dqn.zip", device="cpu")
+    sparring_partner = DQN.load("C:\\Users\\johan\\Documents\\GitHub\\GameAIProject\\DQN\\results\\dqn_seed3_steps2000000\\sparring_dqn.zip", device="cpu")
     with closing(new_game(seed)) as game:
         for turn in range(TURN_LIMIT + 1):
             state = board(game)
