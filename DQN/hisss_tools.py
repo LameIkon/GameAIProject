@@ -163,7 +163,7 @@ def advance(game, action, step, sparring_partner):
     food_distance = food_distance_x + food_distance_y
 
     if closest_food_distance < food_distance: # we moved away from food
-        food_distance_reward = 0 #-0.03
+        food_distance_reward = 0#-0.03
     #else: # we moved closer to the food!
         #food_distance_reward = 0
 
@@ -180,7 +180,7 @@ def advance(game, action, step, sparring_partner):
         -1.0 if is_dead
         else 1.0 if won
         #else 0.8 if opponent_killed
-        else 0.8 if ate_apple
+        else 0.2 if ate_apple
         else -0.01
     )
 

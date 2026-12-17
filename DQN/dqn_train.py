@@ -15,11 +15,11 @@ from stable_baselines3 import DQN
 from hisss_tools import DELTAS, TURN_LIMIT, new_game, board, advance, replay, seed_native
 from contextlib import closing
 
-# Remember to only have one oberservation active. We use this as a setting to switch between full view and black out mode
+# Remember to only have one observation active. We use this as a setting to switch between full view and black out mode
 from prep_observation import prepare_observation
 #from blackout_prep_observation import prepare_observation
 
-observation_number = 11 #+605
+observation_number = 7 #+605
 sparring_partner = None
 
 
