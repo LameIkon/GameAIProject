@@ -16,8 +16,8 @@ from hisss_tools import DELTAS, TURN_LIMIT, new_game, board, advance, replay, se
 from contextlib import closing
 
 # Remember to only have one oberservation active. We use this as a setting to switch between full view and black out mode
-#from prep_observation import prepare_observation
-from blackout_prep_observation import prepare_observation
+from prep_observation import prepare_observation
+#from blackout_prep_observation import prepare_observation
 
 observation_number = 11 #+605
 sparring_partner = None
@@ -181,7 +181,7 @@ def visualize(model, history, folder, seed):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--steps", type=int, default=500000)
+    parser.add_argument("--steps", type=int, default=250000)
     parser.add_argument("--seed", type=int, default=0)
     args = parser.parse_args()
     if args.steps <= 0 or args.steps % 4 or args.seed < 0:
@@ -209,7 +209,7 @@ if __name__ == "__main__":
 
 
         sparring_partner = DQN.load(
-            "C:\\Users\\johan\\Documents\\GitHub\\GameAIProject\\DQN\\results\\dqn_seed0_steps500000\\sparring_dqn.zip", device="cpu")
+            "C:\\Users\\johan\\Documents\\GitHub\\GameAIProject\\DQN\\results\\dqn_seed0_steps250000\\sparring_dqn.zip", device="cpu")
 
         def greedy(game):
             action, _ = model.predict(prepare_observation(board(game)), deterministic=True)

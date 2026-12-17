@@ -163,7 +163,7 @@ def advance(game, action, step, sparring_partner):
     food_distance = food_distance_x + food_distance_y
 
     if closest_food_distance < food_distance: # we moved away from food
-        food_distance_reward = -0.03
+        food_distance_reward = 0 #-0.03
     #else: # we moved closer to the food!
         #food_distance_reward = 0
 
@@ -214,7 +214,7 @@ def replay(policy, seed, gif, title):
     from PIL import Image, ImageDraw
     frames, apples, total = [], 0, 0.
     real_rng = np.random.default_rng(seed)
-    sparring_partner = DQN.load("C:\\Users\\johan\\Documents\\GitHub\\GameAIProject\\DQN\\results\\dqn_seed0_steps500000\\sparring_dqn.zip", device="cpu")
+    sparring_partner = DQN.load("C:\\Users\\johan\\Documents\\GitHub\\GameAIProject\\DQN\\results\\dqn_seed0_steps250000\\sparring_dqn.zip", device="cpu")
     with closing(new_game(seed)) as game:
         for turn in range(TURN_LIMIT + 1):
             state = board(game)

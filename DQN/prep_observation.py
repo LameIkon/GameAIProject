@@ -91,7 +91,7 @@ def prepare_observation(state):
         *own_moves_safe,
 
         # Opponents blocking (4 values)
-        *opponents_blocking,
+        #*opponents_blocking,
 
         # nearest food direction (2 values)
         (food["x"] - own_head_x) / (this_board["width"] - 1),
@@ -114,8 +114,8 @@ def prepare_observation(state):
 
     ]).astype(np.float32)
 
-    return  np.concatenate((board_representation, additional_features)).astype(np.float32)
-    #return  additional_features.astype(np.float32)
+    #return  np.concatenate((board_representation, additional_features)).astype(np.float32)
+    return  additional_features.astype(np.float32)
 
 def get_board_representation(this_board, own_snake):
     width, height = this_board["width"], this_board["height"]
