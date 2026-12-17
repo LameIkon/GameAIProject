@@ -18,7 +18,7 @@ def prepare_observation(state):
     """
     Board representation: 5 channels x 11 x 11 = 605 values (11 is the board size)
     """
-    #board_representation = get_board_representation(this_board, own_snake).flatten()
+    board_representation = get_board_representation(this_board, own_snake).flatten()
 
     ## List for opponent snakes
     opponents = []
@@ -114,8 +114,8 @@ def prepare_observation(state):
 
     ]).astype(np.float32)
 
-    #return  np.concatenate((board_representation, additional_features)).astype(np.float32)
-    return  additional_features.astype(np.float32)
+    return  np.concatenate((board_representation, additional_features)).astype(np.float32)
+    #return  additional_features.astype(np.float32)
 
 def get_board_representation(this_board, own_snake):
     width, height = this_board["width"], this_board["height"]

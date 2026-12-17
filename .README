@@ -26,6 +26,14 @@ The following variables
     threshold_save_agent -- the threshold for when to save the agent
     threshold_save_increment -- the incrememter for threshold_save_agent to save agent again.
 
+Blackout mode / full view mode
+from prep_observation import prepare_observation
+from blackout_prep_observation import prepare_observation
+Remember to only to have one import active and it needs to be the same import in both files
+are used in in:
+    dqn_battlesnake.py
+    dqn_train
+
 Under hiss_tools.py:
 sparring_partner = DQN.load("C:\\Users\\johan\\Documents\\Repositories\\GameAIProject\\DQN\\results\\dqn_seed0_steps20000\\sparring_dqn.zip", device="cpu")
 remember to update dqn_seed0_steps to the right folder name in the replay definition
