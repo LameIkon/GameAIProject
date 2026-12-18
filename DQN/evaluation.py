@@ -46,7 +46,6 @@ def evaluate_model(model_path, sparring_path=None, nr_runs=training_config.EVALU
         turns = 0
 
         outcome = "turn_limit"
-        final_health = None
         final_length = None
 
         real_rng = np.random.default_rng(seed)
@@ -89,7 +88,7 @@ def evaluate_model(model_path, sparring_path=None, nr_runs=training_config.EVALU
             final_state = board(game)
             you = final_state.get("you", {})
 
-            elimination = you.get("elimination" or {})
+            elimination = you.get("elimination") or {}
             cause_of_death = elimination.get("cause", "survived")
             elimination_turn = elimination.get("turn")
             final_length = you.get("length")
@@ -117,30 +116,48 @@ def evaluate_model(model_path, sparring_path=None, nr_runs=training_config.EVALU
             f"cause of death {cause_of_death}"
         )
 
-    # Save game results
+    # values
+    turns = [result["turns"] for result in results]
+    apples = [result["apples_eaten"] for result in results]
+    length = [result["final_length"] for result in results]
+    rewards = [result["total_reward"] for result in results]
+
+    # Set output file path
     if output_file is None:
         output_file = model_path.parent / "evaluation_games.csv"
 
     output_file = Path(output_file)
     output_file.parent.mkdir(parents=True, exist_ok=True)
 
-    with open(output_file, "w", newline="") as file:
+    # Save game results to CSV
+    with open(output_file, "w", newline="", encoding="utf-8") as file:
         writer = csv.DictWriter(file, fieldnames=results[0].keys())
         writer.writeheader()
         writer.writerows(results)
 
-    # print results
-    print("\n========== EVALUATION SUMMARY ==========")
-    print(f"Games: {nr_runs}")
-    print(f"Wins: {wins}")
-    print(f"Draws: {draws}")
-    print(f"Losses: {losses}")
-    print(f"Average turns: {np.mean([result['turns'] for result in results]):.2f}")
-    print(f"Average apples: {np.mean([result['apples_eaten'] for result in results]):.2f}")
-    print(f"Average length: {np.mean([result['final_length'] for result in results]):.2f}")
-    print(f"Average reward: {np.mean([result['total_reward'] for result in results]):.2f}")
 
-    print("\n---------- Causes of death ----------")
+    # Build evaluation summary
+    summary = []
+
+    summary.append("========== EVALUATION SUMMARY ==========")
+    summary.append(f"Games: {nr_runs}")
+    summary.append(f"Wins: {wins}")
+    summary.append(f"Draws: {draws}")
+    summary.append(f"Losses: {losses}")
+
+    summary.append("\n---------- Average ----------")
+    summary.append(f"Average turns: {np.mean(turns):.2f}")
+    summary.append(f"Average apples: {np.mean(apples):.2f}")
+    summary.append(f"Average length: {np.mean(length):.2f}")
+    summary.append(f"Average reward: {np.mean(rewards):.2f}")
+
+    summary.append("\n---------- Median ----------")
+    summary.append(f"Median turns: {np.median(turns):.2f}")
+    summary.append(f"Median apples: {np.median(apples):.2f}")
+    summary.append(f"Median length: {np.median(length):.2f}")
+    summary.append(f"Median reward: {np.median(rewards):.2f}")
+
+    summary.append("\n---------- Causes of death ----------")
 
     death_causes = Counter()
 
@@ -150,11 +167,24 @@ def evaluate_model(model_path, sparring_path=None, nr_runs=training_config.EVALU
         if cause != "survived":
             death_causes[cause] += 1
 
-    if cause_of_death:
+    if death_causes:
         for cause, count in death_causes.most_common():
-            print(f"{cause}: {count} ({count / nr_runs * 100:.1f}%)")
+            summary.append(f"{cause}: {count} ({count / nr_runs * 100:.1f}%)")
+    else:
+        summary.append("No deaths recorded.")
 
-    print(f"\n\nSaved results to: {output_file}")
+    # Convert summary into text
+    summary_text = "\n".join(summary)
+
+    # Print summary
+    print(summary_text)
+
+    # Save summary next to the CSV file
+    summary_file = output_file.parent / "evaluation_summary.txt"
+    summary_file.write_text(summary_text, encoding="utf-8")
+
+    print(f"\nSaved game results to: {output_file}")
+    print(f"Saved evaluation summary to: {summary_file}")
 
     return results
 

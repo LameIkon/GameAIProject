@@ -66,9 +66,11 @@ def prepare_observation(state):
     food_direction, food_path_distance = find_food_path(this_board, own_snake)
 
     if food_path_distance is None:
-        food_path_distance = 0
+        food_path_distance = 0.0
+        food_reachable = 0.0
     else:
         food_path_distance = min(food_path_distance / board_size, 1)
+        food_reachable = 1.0
 
     # food Count
     food_count = clamp(len(this_board["food"]) / 10, 0, 1)
@@ -130,6 +132,9 @@ def prepare_observation(state):
 
         # Food distance (1 value)
         food_path_distance,
+
+        # food is reachable (1 value)
+        food_reachable,
 
         # amount of food (1 value)
         #food_count,

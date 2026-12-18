@@ -1,0 +1,22 @@
+========== EVALUATION SUMMARY ==========
+Games: 100
+Wins: 0
+Draws: 100
+Losses: 0
+
+---------- Average ----------
+Average turns: 393.26
+Average apples: 28.00
+Average length: 31.00
+Average reward: 23.36
+
+---------- Median ----------
+Median turns: 382.00
+Median apples: 29.00
+Median length: 32.00
+Median reward: 24.09
+
+---------- Causes of death ----------
+snake-self-collision: 69 (69.0%)
+out-of-health: 20 (20.0%)
+wall-collision: 11 (11.0%)
