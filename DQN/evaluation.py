@@ -11,8 +11,13 @@ from prep_observation import prepare_observation
 import training_config
 
 
-def evaluate_model(model_path, sparring_path, nr_runs=50, seed_start=0, output_file=None,):
+def evaluate_model(model_path, sparring_path=None, nr_runs=training_config.EVALUATION_GAMES, seed_start=training_config.EVALUATION_SEED_START, output_file=None,):
     model_path = Path(model_path)
+
+    if sparring_path is None:
+        sparring_path = model_path.parent / "sparring_dqn.zip"
+    else:
+        sparring_path = Path(sparring_path)
 
     # Load models
     model = DQN.load(str(model_path), device="cpu")
@@ -137,9 +142,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
 
     parser.add_argument("--model", type=Path, required=True)
-    parser.add_argument("--sparring", type=Path, required=True)
-    parser.add_argument("--games", type=int, default=50)
-    parser.add_argument("--seed-start", type=int, default=0)
+    parser.add_argument("--sparring", type=Path, default=None)
+    parser.add_argument("--games", type=int, default=training_config.EVALUATION_GAMES)
+    parser.add_argument("--seed-start", type=int, default=training_config.EVALUATION_SEED_START)
 
     args = parser.parse_args()
     evaluate_model(model_path=args.model, sparring_path=args.sparring, nr_runs=args.games, seed_start=args.seed_start)

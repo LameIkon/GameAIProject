@@ -26,6 +26,10 @@ The following variables
     threshold_save_agent -- the threshold for when to save the agent
     threshold_save_increment -- the incrememter for threshold_save_agent to save agent again.
 
+Evaluate dqn agent:
+python evaluate.py --model "results/dqn_seed0_steps250000/dqn.zip"
+It will run some games and see how it went and summarize it
+
 Blackout mode / full view mode
 from prep_observation import prepare_observation
 from blackout_prep_observation import prepare_observation

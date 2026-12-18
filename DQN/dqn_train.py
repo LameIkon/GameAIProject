@@ -180,7 +180,6 @@ if __name__ == "__main__":
     # 3. Evaluate
     evaluate_model(
         model_path=folder / "dqn.zip",
-        sparring_path=Path(f"results/dqn_seed{training_config.TRAINING_SEED}_steps{training_config.TRAINING_STEPS}/sparring_dqn.zip"),
         nr_runs=training_config.EVALUATION_GAMES,
         seed_start=training_config.EVALUATION_SEED_START
     )

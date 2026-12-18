@@ -223,7 +223,7 @@ def replay(policy, seed, gif, title):
     sparring_path =(project_dir/"results"/f"dqn_seed{training_config.TRAINING_SEED}_steps{training_config.TRAINING_STEPS}"/"sparring_dqn.zip")
     sparring_partner = DQN.load(str(sparring_path), device="cpu")
     with closing(new_game(seed)) as game:
-        for turn in range(training_config.TURN_LIMIT + 1):
+        for turn in range(training_config.EVALUATION_TURN_LIMIT + 1):
             state = board(game)
             live = bool(state["board"]["snakes"])
             im = Image.new("RGB", (468, 500), "#edf2f7")
