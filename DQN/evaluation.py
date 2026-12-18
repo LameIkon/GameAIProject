@@ -219,7 +219,10 @@ def evaluate_model(model_path, sparring_path=None, nr_runs=training_config.EVALU
     summary_text = "\n".join(summary)
 
     # Print summary
-    print(summary_text)
+    #print(summary_text)
+    print("\n".join(line for line in summary if not line.startswith(tuple(
+            f"{i}:" for i in range(len(observation_feature_names))))
+    ))
 
     # Save summary next to the CSV file
     summary_file = output_file.parent / "evaluation_summary.txt"
