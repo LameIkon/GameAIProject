@@ -19,7 +19,7 @@ from contextlib import closing
 from prep_observation import prepare_observation
 #from blackout_prep_observation import prepare_observation
 
-observation_number = 7 #+605
+observation_number = 12 #+605
 sparring_partner = None
 
 
@@ -192,7 +192,7 @@ if __name__ == "__main__":
     visualize(model, history, folder, args.seed)
 
     # eval code
-    NR_RUNS = 10
+    NR_RUNS = 50
     WINS = 0
     DRAWS = 0
     LOSSES = 0
@@ -226,7 +226,7 @@ if __name__ == "__main__":
                 action = policy(game)
                 # Simulations may consume native random draws: give real play its own seed stream.
                 seed_native(real_rng.integers(2 ** 31 - 1))
-                reward, _, ate = advance(game, action, 1,
+                reward, done, ate = advance(game, action, 1,
                                          sparring_partner)  # remember to change step count to display in gif replay
                 total += reward
                 if game.is_terminal():

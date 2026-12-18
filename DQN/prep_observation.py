@@ -1,5 +1,6 @@
 import numpy as np
 from fontTools.designspaceLib.types import clamp
+from board_calculations import get_directional_space
 
 DELTAS = ((0, 1), (1, 0), (0, -1), (-1, 0))
 
@@ -11,8 +12,8 @@ def prepare_observation(state):
     number of food available
     distance to nearest wall
     turns taken
-
     """
+
     this_board, own_snake = state["board"], state["you"]
 
     """
@@ -41,7 +42,8 @@ def prepare_observation(state):
 
 
     ## Own snake length (1 value)
-    our_snake_length = min(own_snake["length"] / 100, 1)
+    board_size = this_board["width"] * this_board["height"]
+    our_snake_length = own_snake["length"] / board_size
 
 
     own_head_x, own_head_y = own_snake["head"]["x"], own_snake["head"]["y"]
@@ -84,6 +86,9 @@ def prepare_observation(state):
         (this_board["height"] - 1 - own_head_y) / (this_board["height"] - 1)
     ]
 
+    # accessible space direction relative to board size (4 values)
+    directional_space = get_directional_space(this_board, own_snake)
+
 
     additional_features = np.array([
 
@@ -92,6 +97,9 @@ def prepare_observation(state):
 
         # Opponents blocking (4 values)
         #*opponents_blocking,
+
+        # amount of accessible space in each direction (4 values)
+        *directional_space,
 
         # nearest food direction (2 values)
         (food["x"] - own_head_x) / (this_board["width"] - 1),
@@ -107,7 +115,7 @@ def prepare_observation(state):
         #*opponents_length,
 
         # Our length (1 value)
-        #our_snake_length,
+        our_snake_length,
 
         # Distance to wall (4 values)
         #*wall_distances

@@ -13,7 +13,7 @@ import hisss
 MOVES = ("up", "right", "down", "left")
 MOVES_TO_ACTION = {"up": 0, "right": 1, "down": 2, "left": 3}
 DELTAS = ((0, 1), (1, 0), (0, -1), (-1, 0))
-TURN_LIMIT = 250
+TURN_LIMIT = 250 + 750
 
 
 def seed_native(seed):
@@ -178,9 +178,9 @@ def advance(game, action, step, sparring_partner):
 
     reward = (
         -1.0 if is_dead
-        else 1.0 if won
+        else 0.0 if won
         #else 0.8 if opponent_killed
-        else 0.2 if ate_apple
+        else 1.0 if ate_apple
         else -0.01
     )
 
@@ -216,7 +216,7 @@ def replay(policy, seed, gif, title):
     real_rng = np.random.default_rng(seed)
     sparring_partner = DQN.load("C:\\Users\\johan\\Documents\\GitHub\\GameAIProject\\DQN\\results\\dqn_seed0_steps250000\\sparring_dqn.zip", device="cpu")
     with closing(new_game(seed)) as game:
-        for turn in range(TURN_LIMIT + 1):
+        for turn in range(TURN_LIMIT + 1 + 1000):
             state = board(game)
             live = bool(state["board"]["snakes"])
             im = Image.new("RGB", (468, 500), "#edf2f7")
