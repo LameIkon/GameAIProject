@@ -89,6 +89,14 @@ def prepare_observation(state):
     # accessible space direction relative to board size (4 values)
     directional_space = get_directional_space(this_board, own_snake)
 
+
+    # assess the ratio in which snakes body can fit in the accessible space (4 values)
+    directional_space_ratio = []
+    for space in directional_space:
+        ratio = space * board_size / own_snake["health"]
+        ratio = min(ratio,1)
+        directional_space_ratio.append(ratio)
+
     # Food urgency (1 value)
     food_urgency = 1 - (own_snake["health"] / 100)
 
@@ -103,6 +111,9 @@ def prepare_observation(state):
 
         # amount of accessible space in each direction (4 values)
         *directional_space,
+
+        # assess the ratio in which snakes body can fit in the accessible space (4 values)
+        *directional_space_ratio,
 
         # nearest food direction (2 values)
         (food["x"] - own_head_x) / (this_board["width"] - 1),

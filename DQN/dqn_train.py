@@ -21,7 +21,7 @@ import training_config
 from prep_observation import prepare_observation
 #from blackout_prep_observation import prepare_observation
 
-observation_number = 17 #+605
+observation_number = 21 #+605
 sparring_partner = None
 
 
