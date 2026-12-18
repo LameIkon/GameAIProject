@@ -1,0 +1,145 @@
+import csv
+import argparse
+from pathlib import Path
+from contextlib import closing
+
+import numpy as np
+from stable_baselines3 import DQN
+
+from hisss_tools import (new_game,board,advance, seed_native)
+from prep_observation import prepare_observation
+import training_config
+
+
+def evaluate_model(model_path, sparring_path, nr_runs=50, seed_start=0, output_file=None,):
+    model_path = Path(model_path)
+
+    # Load models
+    model = DQN.load(str(model_path), device="cpu")
+    sparring_partner = DQN.load(str(sparring_path), device="cpu") # if applicable
+
+    results = []
+
+    wins = 0
+    draws = 0
+    losses = 0
+
+    def greedy(game):
+        observation = prepare_observation(board(game))
+
+        expected_shape = model.observation_space.shape[0]
+        observation = observation[:expected_shape]
+
+        action, _ = model.predict(observation, deterministic=True)
+        return int(action)
+
+    for i in range(nr_runs):
+        seed = seed_start + i
+        total = 0.0
+        apples_eaten = 0
+        turns = 0
+
+        outcome = "turn_limit"
+        final_health = None
+        final_length = None
+
+        real_rng = np.random.default_rng(seed)
+
+        with closing(new_game(seed)) as game:
+            for turn in range(training_config.EVALUATION_TURN_LIMIT + 1):
+                state = board(game)
+
+                if not state["board"]["snakes"]:
+                    break
+
+                if turn == training_config.EVALUATION_TURN_LIMIT:
+                    break
+
+                action = greedy(game)
+
+                seed_native(real_rng.integers(2**31 - 1))
+
+                reward, done, ate = advance(game, action,1, sparring_partner) # Step just indicate what sparring partner we compete against. High value = dqn
+
+                total += reward
+                apples_eaten += int(ate)
+                turns = game.turns_played
+
+                if game.is_terminal():
+                    alive = game.players_alive()
+
+                    if game.num_players_alive() == 0:
+                        outcome = "draw"
+                        draws += 1
+                    elif 0 in alive and game.num_players_alive() == 1:
+                        outcome = "win"
+                        wins += 1
+                    else:
+                        outcome = "loss"
+                        losses += 1
+
+                    break
+
+            final_state = board(game)
+            you = final_state.get("you", {})
+
+            final_health = you.get("health")
+            final_length = you.get("length")
+
+            if outcome == "turn_limit":
+                draws += 1
+
+        results.append({
+            "game": i + 1,
+            "seed": seed,
+            "turns": turns,
+            "apples_eaten": apples_eaten,
+            "total_reward": round(total, 3),
+            "final_health": final_health,
+            "final_length": final_length,
+            "outcome": outcome,
+        })
+
+        print(
+            f"Game {i + 1}/{nr_runs}: "
+            f"{outcome}, {turns} turns, "
+            f"{apples_eaten} apples, "
+            f"reward {total:.2f}"
+        )
+
+    # Save game results
+    if output_file is None:
+        output_file = model_path.parent / "evaluation_games.csv"
+
+    output_file = Path(output_file)
+    output_file.parent.mkdir(parents=True, exist_ok=True)
+
+    with open(output_file, "w", newline="") as file:
+        writer = csv.DictWriter(file, fieldnames=results[0].keys())
+        writer.writeheader()
+        writer.writerows(results)
+
+    # print results
+    print("\n========== EVALUATION SUMMARY ==========")
+    print(f"Games: {nr_runs}")
+    print(f"Wins: {wins}")
+    print(f"Draws: {draws}")
+    print(f"Losses: {losses}")
+    print(f"Average turns: {np.mean([r['turns'] for r in results]):.2f}")
+    print(f"Average apples: {np.mean([r['apples_eaten'] for r in results]):.2f}")
+    print(f"Average reward: {np.mean([r['total_reward'] for r in results]):.2f}")
+    print(f"Saved results to: {output_file}")
+
+    return results
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+
+    parser.add_argument("--model", type=Path, required=True)
+    parser.add_argument("--sparring", type=Path, required=True)
+    parser.add_argument("--games", type=int, default=50)
+    parser.add_argument("--seed-start", type=int, default=0)
+
+    args = parser.parse_args()
+    evaluate_model(model_path=args.model, sparring_path=args.sparring, nr_runs=args.games, seed_start=args.seed_start)

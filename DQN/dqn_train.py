@@ -12,8 +12,11 @@ from pathlib import Path
 import gymnasium as gym
 import numpy as np
 from stable_baselines3 import DQN
-from hisss_tools import DELTAS, TURN_LIMIT, new_game, board, advance, replay, seed_native
+from hisss_tools import DELTAS, new_game, board, advance, replay, seed_native
 from contextlib import closing
+from evaluation import evaluate_model
+
+import training_config
 
 # Remember to only have one observation active. We use this as a setting to switch between full view and black out mode
 from prep_observation import prepare_observation
@@ -56,7 +59,7 @@ class MultiEnv(gym.Env):
         self.score += reward
         self.apples += ate
         turns = self.game.turns_played
-        capped = not dead and turns >= TURN_LIMIT
+        capped = not dead and turns >= training_config.TURN_LIMIT
         # Both endings finish an episode. Only death rules out future rewards;
         # at the artificial turn limit DQN can still use the final board's Q-value.
         if dead or capped:
@@ -74,18 +77,6 @@ class MultiEnv(gym.Env):
 
 
 def train(seed, steps, folder):
-    """Train one network and return (trained model, history of completed episodes).
-
-    seed selects the random run. steps counts moves across games, not games or
-    network updates. folder is where we save the policy and the episode log.
-
-    1. Create one DQN agent. Its MlpPolicy is a feed-forward network: seven
-       observations go in and four Q-values come out, one per direction.
-    2. Let that same agent play and learn in blocks of up to 1,000 moves.
-       Splitting the run into blocks lets us print progress while it trains.
-       SB3 stores transitions in a replay buffer, samples earlier experience
-       and updates the network. We do not need to write those updates ourselves.
-    """
     import torch
     torch.set_num_threads(1)
     env = MultiEnv()
@@ -102,8 +93,7 @@ def train(seed, steps, folder):
                    exploration_final_eps=0.15,
                    policy_kwargs=dict(net_arch=[32,32])
                    )
-    # TODO 1.1: Replace None with an SB3 DQN. Give it "MlpPolicy", our env and seed,
-    # TODO 2.1: Try to replace DQN with PPO and see if it does better after training
+
     # and unpack options as keyword arguments. Create it once so it retains experience.
     model = DQN("MlpPolicy", env, seed=seed, **options)
 
@@ -151,15 +141,6 @@ def train(seed, steps, folder):
 
 
 def visualize(model, history, folder, seed):
-    """See how training progressed, then watch what the agent learned.
-
-    1. In training.png each dot is a completed game, placed at the training step
-       where it ended. The line averages up to 20 games to make the trend visible.
-    2. In greedy.gif we play one game. Now we always choose a move with
-       the highest predicted Q-value. There are no random exploration moves or
-       weight updates, so this replay can look different from the training games
-       and should usually perform better.
-    """
     import matplotlib.pyplot as plt
     fig, axes = plt.subplots(1, 3, figsize=(10,3), layout="constrained")
     for col, (ax, label) in enumerate(zip(axes, ["Return","Apples","Turns"]), start=1):
@@ -178,67 +159,29 @@ def visualize(model, history, folder, seed):
     replay(greedy, seed+1000000, folder/"greedy.gif", "DQN: greedy replay")
 
 
-
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--steps", type=int, default=250000)
-    parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--steps", type=int, default=training_config.TRAINING_STEPS)
+    parser.add_argument("--seed", type=int, default=training_config.TRAINING_SEED)
+
     args = parser.parse_args()
+
     if args.steps <= 0 or args.steps % 4 or args.seed < 0:
         parser.error("Use a positive multiple of four steps and a nonnegative seed.")
-    # Change --seed to repeat the experiment; each seed and budget gets its own folder.
-    folder = Path("results")/f"dqn_seed{args.seed}_steps{args.steps}"
-    model, history = train(args.seed, args.steps, folder) # you can comment this out and assign the model directly if want to use same model
+
+    folder = Path("results") / f"dqn_seed{args.seed}_steps{args.steps}"
+
+    # 1. Train
+    model, history = train(args.seed, args.steps, folder)
+
+    # 2. Visualize
     visualize(model, history, folder, args.seed)
 
-    # eval code
-    NR_RUNS = 50
-    WINS = 0
-    DRAWS = 0
-    LOSSES = 0
-
-    for i in range(NR_RUNS):
-        from PIL import Image, ImageDraw
-
-        total = 0.
-        seed = i
-        real_rng = np.random.default_rng(seed)
-
-        # Uncomment this only if we want to use a already trained model. remember to comment out: model, history = train(args.seed, args.steps, folder), a bit above
-        #model = DQN.load("C:\\Users\\johan\\Documents\\Repositories\\GameAIProject\\DQN\\results\\dqn_seed1_steps20000\\sparring_dqn.zip", device="cpu")
-
-
-        sparring_partner = DQN.load(
-            "C:\\Users\\johan\\Documents\\GitHub\\GameAIProject\\DQN\\results\\dqn_seed0_steps250000\\sparring_dqn.zip", device="cpu")
-
-        def greedy(game):
-            action, _ = model.predict(prepare_observation(board(game)), deterministic=True)
-            return int(action)
-        policy = greedy
-
-        with closing(new_game(seed)) as game:
-            for turn in range(TURN_LIMIT + 1+1000):
-                state = board(game)
-                live = bool(state["board"]["snakes"])
-
-                if not live or turn == TURN_LIMIT:
-                    break
-                action = policy(game)
-                # Simulations may consume native random draws: give real play its own seed stream.
-                seed_native(real_rng.integers(2 ** 31 - 1))
-                reward, done, ate = advance(game, action, 1,
-                                         sparring_partner)  # remember to change step count to display in gif replay
-                total += reward
-                if game.is_terminal():
-                    if game.num_players_alive() == 0:
-                        DRAWS += 1
-                    elif 0 in game.players_alive() and game.num_players_alive() == 1:
-                        WINS += 1
-                    else:
-                        LOSSES += 1
-                    break
-            else:
-                DRAWS += 1
-
-        print(f"Replay: {turn} turns, return {total:.2f}, wins: {WINS}, Draws: {DRAWS} Losses: {LOSSES}")
+    # 3. Evaluate
+    evaluate_model(
+        model_path=folder / "dqn.zip",
+        sparring_path=Path(f"results/dqn_seed{training_config.TRAINING_SEED}_steps{training_config.TRAINING_STEPS}/sparring_dqn.zip"),
+        nr_runs=training_config.EVALUATION_GAMES,
+        seed_start=training_config.EVALUATION_SEED_START
+    )
 

@@ -1,0 +1,11 @@
+# Training configuration
+TRAINING_STEPS = 250000
+TRAINING_SEED = 0
+
+# Evaluation configuration
+EVALUATION_GAMES = 100
+EVALUATION_TURN_LIMIT = 2000
+EVALUATION_SEED_START = 0
+
+# Game configuration
+TURN_LIMIT = 250

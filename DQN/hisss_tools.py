@@ -1,4 +1,5 @@
 """Supplied board I/O, rendering and HTTP transport. No learner or search policy."""
+import pathlib
 from contextlib import closing
 import json
 import numpy as np
@@ -7,14 +8,18 @@ from rbagent import move as rb_move
 from dqn_battlesnake import  choose_move as dqn_choose_move
 from stable_baselines3 import DQN
 import hisss
+import training_config
+from pathlib import Path
+
+
 
 
 # HISSS order: up, right, down, left. All four moves are allowed, including collisions.
 MOVES = ("up", "right", "down", "left")
 MOVES_TO_ACTION = {"up": 0, "right": 1, "down": 2, "left": 3}
 DELTAS = ((0, 1), (1, 0), (0, -1), (-1, 0))
-TURN_LIMIT = 250 + 750
 
+project_dir = Path(__file__).resolve().parent
 
 def seed_native(seed):
     from hisss.cpp.lib import CPP_LIB
@@ -214,9 +219,11 @@ def replay(policy, seed, gif, title):
     from PIL import Image, ImageDraw
     frames, apples, total = [], 0, 0.
     real_rng = np.random.default_rng(seed)
-    sparring_partner = DQN.load("C:\\Users\\johan\\Documents\\GitHub\\GameAIProject\\DQN\\results\\dqn_seed0_steps250000\\sparring_dqn.zip", device="cpu")
+
+    sparring_path =(project_dir/"results"/f"dqn_seed{training_config.TRAINING_SEED}_steps{training_config.TRAINING_STEPS}"/"sparring_dqn.zip")
+    sparring_partner = DQN.load(str(sparring_path), device="cpu")
     with closing(new_game(seed)) as game:
-        for turn in range(TURN_LIMIT + 1 + 1000):
+        for turn in range(training_config.TURN_LIMIT + 1):
             state = board(game)
             live = bool(state["board"]["snakes"])
             im = Image.new("RGB", (468, 500), "#edf2f7")
@@ -245,7 +252,7 @@ def replay(policy, seed, gif, title):
             draw.text((12, 484), f'Turn {turn} | Apples {apples} | Return {total:.2f}'+
                       (' | eliminated' if not live else ''), fill="#15243b")
             frames.append(im)
-            if not live or turn == TURN_LIMIT:
+            if not live or turn == training_config.TURN_LIMIT:
                 break
             action = policy(game)
             # Simulations may consume native random draws: give real play its own seed stream.
