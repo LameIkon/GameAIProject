@@ -19,7 +19,7 @@ from contextlib import closing
 from prep_observation import prepare_observation
 #from blackout_prep_observation import prepare_observation
 
-observation_number = 12 #+605
+observation_number = 13 #+605
 sparring_partner = None
 
 
@@ -217,7 +217,7 @@ if __name__ == "__main__":
         policy = greedy
 
         with closing(new_game(seed)) as game:
-            for turn in range(TURN_LIMIT + 1):
+            for turn in range(TURN_LIMIT + 1+1000):
                 state = board(game)
                 live = bool(state["board"]["snakes"])
 

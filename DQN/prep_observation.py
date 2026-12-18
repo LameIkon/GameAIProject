@@ -89,6 +89,9 @@ def prepare_observation(state):
     # accessible space direction relative to board size (4 values)
     directional_space = get_directional_space(this_board, own_snake)
 
+    # Food urgency (1 value)
+    food_urgency = 1 - (own_snake["health"] / 100)
+
 
     additional_features = np.array([
 
@@ -110,6 +113,9 @@ def prepare_observation(state):
 
         # Own health (1 value)
         own_snake["health"] / 100,
+
+        # How urgent it needs food. Just another representation of health (1 value)
+        food_urgency,
 
         # Opponent lengths (3 values)
         #*opponents_length,
