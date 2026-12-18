@@ -252,7 +252,7 @@ def replay(policy, seed, gif, title):
             draw.text((12, 484), f'Turn {turn} | Apples {apples} | Return {total:.2f}'+
                       (' | eliminated' if not live else ''), fill="#15243b")
             frames.append(im)
-            if not live or turn == training_config.TURN_LIMIT:
+            if not live or turn == training_config.EVALUATION_TURN_LIMIT:
                 break
             action = policy(game)
             # Simulations may consume native random draws: give real play its own seed stream.

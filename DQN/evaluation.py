@@ -1,5 +1,6 @@
 import csv
 import argparse
+from collections import Counter
 from pathlib import Path
 from contextlib import closing
 
@@ -88,7 +89,9 @@ def evaluate_model(model_path, sparring_path=None, nr_runs=training_config.EVALU
             final_state = board(game)
             you = final_state.get("you", {})
 
-            final_health = you.get("health")
+            elimination = you.get("elimination" or {})
+            cause_of_death = elimination.get("cause", "survived")
+            elimination_turn = elimination.get("turn")
             final_length = you.get("length")
 
             if outcome == "turn_limit":
@@ -100,8 +103,9 @@ def evaluate_model(model_path, sparring_path=None, nr_runs=training_config.EVALU
             "turns": turns,
             "apples_eaten": apples_eaten,
             "total_reward": round(total, 3),
-            "final_health": final_health,
             "final_length": final_length,
+            "cause_of_death": cause_of_death,
+            "elimination_turn": elimination_turn,
             "outcome": outcome,
         })
 
@@ -109,7 +113,8 @@ def evaluate_model(model_path, sparring_path=None, nr_runs=training_config.EVALU
             f"Game {i + 1}/{nr_runs}: "
             f"{outcome}, {turns} turns, "
             f"{apples_eaten} apples, "
-            f"reward {total:.2f}"
+            f"reward {total:.2f}, "
+            f"cause of death {cause_of_death}"
         )
 
     # Save game results
@@ -130,10 +135,26 @@ def evaluate_model(model_path, sparring_path=None, nr_runs=training_config.EVALU
     print(f"Wins: {wins}")
     print(f"Draws: {draws}")
     print(f"Losses: {losses}")
-    print(f"Average turns: {np.mean([r['turns'] for r in results]):.2f}")
-    print(f"Average apples: {np.mean([r['apples_eaten'] for r in results]):.2f}")
-    print(f"Average reward: {np.mean([r['total_reward'] for r in results]):.2f}")
-    print(f"Saved results to: {output_file}")
+    print(f"Average turns: {np.mean([result['turns'] for result in results]):.2f}")
+    print(f"Average apples: {np.mean([result['apples_eaten'] for result in results]):.2f}")
+    print(f"Average length: {np.mean([result['final_length'] for result in results]):.2f}")
+    print(f"Average reward: {np.mean([result['total_reward'] for result in results]):.2f}")
+
+    print("\n---------- Causes of death ----------")
+
+    death_causes = Counter()
+
+    for result in results:
+        cause = result["cause_of_death"]
+
+        if cause != "survived":
+            death_causes[cause] += 1
+
+    if cause_of_death:
+        for cause, count in death_causes.most_common():
+            print(f"{cause}: {count} ({count / nr_runs * 100:.1f}%)")
+
+    print(f"\n\nSaved results to: {output_file}")
 
     return results
 

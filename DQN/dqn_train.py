@@ -12,8 +12,7 @@ from pathlib import Path
 import gymnasium as gym
 import numpy as np
 from stable_baselines3 import DQN
-from hisss_tools import DELTAS, new_game, board, advance, replay, seed_native
-from contextlib import closing
+from hisss_tools import new_game, board, advance, replay
 from evaluation import evaluate_model
 
 import training_config
@@ -22,7 +21,7 @@ import training_config
 from prep_observation import prepare_observation
 #from blackout_prep_observation import prepare_observation
 
-observation_number = 13 #+605
+observation_number = 17 #+605
 sparring_partner = None
 
 

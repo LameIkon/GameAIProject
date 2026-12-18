@@ -124,7 +124,7 @@ def prepare_observation(state):
         our_snake_length,
 
         # Distance to wall (4 values)
-        #*wall_distances
+        *wall_distances
 
     ]).astype(np.float32)
 
