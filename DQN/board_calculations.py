@@ -1,3 +1,4 @@
+import heapq
 from collections import deque
 import numpy as np
 
@@ -60,11 +61,11 @@ def calculate_accessible_space(board, own_snake, next_head, will_grow):
 
     return accessible_space
 
-
 def get_directional_space(board, own_snake):
     head_x, head_y = own_snake["head"]["x"], own_snake["head"]["y"]
     width, height = board["width"], board["height"]
 
+    # Food Positions
     food_positions = set()
 
     for food in board["food"]:
@@ -93,3 +94,97 @@ def get_directional_space(board, own_snake):
         space_values.append(available_spaces / (width * height))
 
     return space_values
+
+def find_food_path(board, own_snake):
+    head = (own_snake["head"]["x"], own_snake["head"]["y"])
+    width, height = board["width"], board["height"]
+
+    # Food Positions
+    food_positions = set()
+
+    for food in board["food"]:
+        food_positions.add((food["x"], food["y"]))
+
+    #Occupied spaces
+    blocked_spaces = set()
+
+    for snake in board["snakes"]:
+        if snake["id"] == own_snake["id"]:
+            continue
+
+        for part in snake["body"]:
+            blocked_spaces.add((part["x"], part["y"]))
+
+    # Own body
+    own_body = set()
+
+    for part in own_snake["body"]:
+        own_body.add((part["x"], part["y"]))
+
+    tail = (own_snake["body"][-1]["x"], own_snake["body"][-1]["y"])
+
+    # A* search
+    queue = []
+    counter = 0
+
+    # estimated total cost, actual cost so far, counter, current position, path taken to reach position
+    # in short: total cost, actual cost, counter/identifier, position, path
+    heapq.heappush(queue, (0, 0, counter, head, []))
+    visited_spaces = {head}
+
+    while queue:
+        _, cost, _, position, path = heapq.heappop(queue)
+
+        # Check if reached food goal
+        if position in food_positions:
+            if not path:
+                return None, 0
+            return path[0], cost
+
+        x, y = position
+
+        for i, (delta_x, delta_y) in enumerate(DELTAS):
+            next_position = (x + delta_x, y + delta_y)
+            next_x, next_y = next_position
+
+            # Skip positions if outside grid
+            if next_x < 0 or next_x >= width or next_y < 0 or next_y >= height:
+                continue
+
+            # Check if we eat food
+            will_grow = next_position in food_positions
+
+            # Check for collisions
+            if next_position in blocked_spaces:
+                continue
+            if will_grow:
+                if next_position in own_body:
+                    continue
+            else:
+                if next_position in own_body and next_position != tail:
+                    continue
+
+            if next_position in visited_spaces:
+                continue
+
+            visited_spaces.add(next_position)
+
+            new_path = path + [i]
+            new_cost = cost + 1
+
+            # Find the Manhattan distance to the nearest food
+            nearest_food_distance = 1000.0
+
+            for food_x, food_y in food_positions:
+                distance = abs(next_x - food_x) + abs(next_y - food_y)
+
+                if distance < nearest_food_distance:
+                    nearest_food_distance = distance
+
+            heuristic = nearest_food_distance
+
+            counter += 1
+
+            heapq.heappush(queue, (new_cost + heuristic, new_cost, counter, next_position, new_path))
+
+    return  None, None

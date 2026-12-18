@@ -1,6 +1,6 @@
 import numpy as np
 from fontTools.designspaceLib.types import clamp
-from board_calculations import get_directional_space
+from board_calculations import get_directional_space, find_food_path
 
 DELTAS = ((0, 1), (1, 0), (0, -1), (-1, 0))
 
@@ -61,6 +61,15 @@ def prepare_observation(state):
     food = min(this_board["food"], key=lambda p: (abs(p["x"] - own_head_x) + abs(p["y"] - own_head_y), p["x"], p["y"]),
                default=own_snake["head"])
 
+    # food distance
+    #food_distance = abs(food["x"] - own_head_x) + abs(food["y"] - own_head_y) / (this_board["width"] + this_board["height"] -2)
+    food_direction, food_path_distance = find_food_path(this_board, own_snake)
+
+    if food_path_distance is None:
+        food_path_distance = 0
+    else:
+        food_path_distance = min(food_path_distance / board_size, 1)
+
     # food Count
     food_count = clamp(len(this_board["food"]) / 10, 0, 1)
 
@@ -93,7 +102,7 @@ def prepare_observation(state):
     # assess the ratio in which snakes body can fit in the accessible space (4 values)
     directional_space_ratio = []
     for space in directional_space:
-        ratio = space * board_size / own_snake["health"]
+        ratio = space * board_size / own_snake["length"]
         ratio = min(ratio,1)
         directional_space_ratio.append(ratio)
 
@@ -118,6 +127,9 @@ def prepare_observation(state):
         # nearest food direction (2 values)
         (food["x"] - own_head_x) / (this_board["width"] - 1),
         (food["y"] - own_head_y) / (this_board["height"] - 1),
+
+        # Food distance (1 value)
+        food_path_distance,
 
         # amount of food (1 value)
         #food_count,
