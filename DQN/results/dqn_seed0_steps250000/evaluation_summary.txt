@@ -1,3 +1,52 @@
+
+========== CONFIGURATION ==========
+Model ID: dqn_seed0_steps250000
+Model path: results\dqn_seed0_steps250000\dqn.zip
+Sparring model ID: sparring_dqn
+Sparring model path: results\dqn_seed0_steps250000\sparring_dqn.zip
+Turn Limit: 250
+
+---------- Training configurations ------------
+Training Steps: 250000
+Training Seed: 0
+
+---------- Evaluation configurations ------------
+Number of games: 100
+Evaluation seed start: 0
+Evaluation turn limit: 2000
+
+----------observation features ----------
+Observation feature count: 23
+0: own_moves_safe_up
+1: own_moves_safe_right
+2: own_moves_safe_down
+3: own_moves_safe_left
+4: directional_space_up
+5: directional_space_right
+6: directional_space_down
+7: directional_space_left
+8: directional_space_ratio_up
+9: directional_space_ratio_right
+10: directional_space_ratio_down
+11: directional_space_ratio_left
+12: food_direction_x
+13: food_direction_y
+14: food_path_distance
+15: food_reachable
+16: health
+17: food_urgency
+18: own_snake_length
+19: wall_distance_left
+20: wall_distance_right
+21: wall_distance_down
+22: wall_distance_up
+
+---------- Reward values ----------
+death: -1
+win: 0
+apple: 1
+step: -0.01
+
 ========== EVALUATION SUMMARY ==========
 Games: 100
 Wins: 0

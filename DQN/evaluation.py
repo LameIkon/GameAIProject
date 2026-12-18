@@ -8,7 +8,7 @@ import numpy as np
 from stable_baselines3 import DQN
 
 from hisss_tools import (new_game,board,advance, seed_native)
-from prep_observation import prepare_observation
+from prep_observation import prepare_observation, get_observation_features
 import training_config
 
 
@@ -30,11 +30,26 @@ def evaluate_model(model_path, sparring_path=None, nr_runs=training_config.EVALU
     draws = 0
     losses = 0
 
+    observation_feature_names = None
     def greedy(game):
+        nonlocal observation_feature_names
+
+        features = get_observation_features(board(game))
         observation = prepare_observation(board(game))
 
+        if observation_feature_names is None:
+            observation_feature_names = list(features.keys())
+
+        observation = np.array(list(features.values()), dtype=np.float32)
+
         expected_shape = model.observation_space.shape[0]
-        observation = observation[:expected_shape]
+
+        if observation.shape != (expected_shape,):
+            raise ValueError(
+                f"Observation shape mismatch: "
+                f"model expects {expected_shape}, "
+                f"but received {observation.shape[0]}"
+            )
 
         action, _ = model.predict(observation, deterministic=True)
         return int(action)
@@ -135,11 +150,38 @@ def evaluate_model(model_path, sparring_path=None, nr_runs=training_config.EVALU
         writer.writeheader()
         writer.writerows(results)
 
-
     # Build evaluation summary
     summary = []
 
-    summary.append("========== EVALUATION SUMMARY ==========")
+    summary.append("\n========== CONFIGURATION ==========")
+
+    summary.append(f"Model ID: {model_path.parent.name}")
+    summary.append(f"Model path: {model_path}")
+
+    summary.append(f"Sparring model ID: {sparring_path.stem}")
+    summary.append(f"Sparring model path: {sparring_path}")
+    summary.append(f"Turn Limit: {training_config.TURN_LIMIT}")
+
+
+    summary.append("\n---------- Training configurations ------------")
+    summary.append(f"Training Steps: {training_config.TRAINING_STEPS}")
+    summary.append(f"Training Seed: {training_config.TRAINING_SEED}")
+
+    summary.append("\n---------- Evaluation configurations ------------")
+    summary.append(f"Number of games: {nr_runs}")
+    summary.append(f"Evaluation seed start: {seed_start}")
+    summary.append(f"Evaluation turn limit: {training_config.EVALUATION_TURN_LIMIT}")
+
+    summary.append("\n----------observation features ----------")
+    summary.append(f"Observation feature count: {len(observation_feature_names)}")
+    for i, feature_name in enumerate(observation_feature_names):
+        summary.append(f"{i}: {feature_name}")
+
+    summary.append("\n---------- Reward values ----------")
+    for reward_name, reward_value in training_config.REWARDS.items():
+        summary.append(f"{reward_name}: {reward_value}")
+
+    summary.append("\n========== EVALUATION SUMMARY ==========")
     summary.append(f"Games: {nr_runs}")
     summary.append(f"Wins: {wins}")
     summary.append(f"Draws: {draws}")

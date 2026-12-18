@@ -182,16 +182,15 @@ def advance(game, action, step, sparring_partner):
 
 
     reward = (
-        -1.0 if is_dead
-        else 0.0 if won
-        #else 0.8 if opponent_killed
-        else 1.0 if ate_apple
-        else -0.01
+        training_config.REWARDS["death"] if is_dead
+        else training_config.REWARDS["win"] if won
+        else training_config.REWARDS["apple"] if ate_apple
+        else training_config.REWARDS["step"]
     )
 
     # combine rewards with some constant factors
-    if not won:
-        reward = reward + food_distance_reward #+ length_reward #+ wall_touching_reward
+    #if not won:
+        #reward = reward #+ food_distance_reward #+ length_reward #+ wall_touching_reward
 
     """
     Possible points to track:

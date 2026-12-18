@@ -9,3 +9,11 @@ EVALUATION_SEED_START = 0
 
 # Game configuration
 TURN_LIMIT = 250
+
+# Game reward values
+REWARDS = {
+    "death": -1,
+    "win": 0,
+    "apple": 1,
+    "step": -0.01
+}
