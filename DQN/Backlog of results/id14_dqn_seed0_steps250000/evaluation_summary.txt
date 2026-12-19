@@ -66,18 +66,18 @@ Draws: 100
 Losses: 0
 
 ---------- Average ----------
-Average turns: 472.50
-Average apples: 27.57
-Average length: 30.57
-Average reward: 22.13
+Average turns: 451.16
+Average apples: 28.66
+Average length: 31.66
+Average reward: 23.45
 
 ---------- Median ----------
-Median turns: 458.00
-Median apples: 28.50
-Median length: 31.50
-Median reward: 22.98
+Median turns: 415.50
+Median apples: 29.00
+Median length: 32.00
+Median reward: 23.45
 
 ---------- Causes of death ----------
-snake-self-collision: 54 (54.0%)
-out-of-health: 36 (36.0%)
-wall-collision: 10 (10.0%)
+snake-self-collision: 70 (70.0%)
+out-of-health: 26 (26.0%)
+wall-collision: 4 (4.0%)

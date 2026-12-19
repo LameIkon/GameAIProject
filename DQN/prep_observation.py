@@ -39,7 +39,7 @@ def get_observation_features(state):
         food_health_margin = -1.0
     else:
         food_path_distance = min(raw_food_path_distance / board_size, 1)
-        food_reachable = 1.0 / (1.0 + food_path_distance)
+        food_reachable = 1.0 / (1.0 + raw_food_path_distance)
 
         # Check if we are within margin of reaching food before starving
         food_health_margin = (own_snake["health"] - food_path_distance) / 100
