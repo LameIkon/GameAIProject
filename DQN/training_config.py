@@ -1,5 +1,5 @@
 # Training configuration
-TRAINING_STEPS = 10000
+TRAINING_STEPS = 250000
 TRAINING_SEED = 0
 
 # Evaluation configuration
@@ -13,7 +13,7 @@ TURN_LIMIT = 250
 # Game reward values
 REWARDS = {
     "death": -1,
-    "win": 0,
+    "win": 1.0,
     "apple": 0.1,
     "step": -0.01
 }

@@ -175,7 +175,7 @@ def advance(game, action, step, sparring_partner):
 
 
     game_over = game.is_terminal()
-    won = game_over and not is_dead
+    won = game_over and game.num_players_alive() == 1 and 0 in game.players_alive()
 
     ate_apple = int(not is_dead and game.player_lengths()[0] > old_length)
     opponent_killed = int(not is_dead and game.players_alive() < old_snakes_alive)
