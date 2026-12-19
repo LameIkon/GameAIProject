@@ -88,7 +88,7 @@ def get_observation_features(state):
         # Iteration 6
         "own_snake_length": our_snake_length,
 
-        # Iteration 8
+        # Iteration 8 - Only existed in this iteration
         #"food_urgency": food_urgency,
 
         # Iteration 9
@@ -97,11 +97,11 @@ def get_observation_features(state):
         "wall_distance_down": wall_distances[2],
         "wall_distance_up": wall_distances[3],
 
-
-        #"directional_space_ratio_up": directional_space_ratio[0],
-        #"directional_space_ratio_right": directional_space_ratio[1],
-        #"directional_space_ratio_down": directional_space_ratio[2],
-        #"directional_space_ratio_left": directional_space_ratio[3],
+        # Iteration 10
+        "directional_space_ratio_up": directional_space_ratio[0],
+        "directional_space_ratio_right": directional_space_ratio[1],
+        "directional_space_ratio_down": directional_space_ratio[2],
+        "directional_space_ratio_left": directional_space_ratio[3],
 
 
         #"food_path_distance": food_path_distance,
