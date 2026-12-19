@@ -28,7 +28,7 @@ Evaluation seed start: 0
 Evaluation turn limit: 3000
 
 ---------- observation features ----------
-Observation feature count: 20
+Observation feature count: 22
 0: own_moves_safe_up
 1: own_moves_safe_right
 2: own_moves_safe_down
@@ -49,6 +49,8 @@ Observation feature count: 20
 17: directional_space_ratio_right
 18: directional_space_ratio_down
 19: directional_space_ratio_left
+20: food_path_distance
+21: food_reachable
 
 ---------- Reward values ----------
 death: -1
@@ -63,18 +65,18 @@ Draws: 100
 Losses: 0
 
 ---------- Average ----------
-Average turns: 385.88
-Average apples: 19.80
-Average length: 22.80
-Average reward: 15.15
+Average turns: 426.90
+Average apples: 20.84
+Average length: 23.84
+Average reward: 15.79
 
 ---------- Median ----------
-Median turns: 380.50
+Median turns: 426.00
 Median apples: 21.00
 Median length: 24.00
-Median reward: 16.26
+Median reward: 16.20
 
 ---------- Causes of death ----------
-snake-self-collision: 47 (47.0%)
-out-of-health: 33 (33.0%)
-wall-collision: 20 (20.0%)
+out-of-health: 72 (72.0%)
+snake-self-collision: 24 (24.0%)
+wall-collision: 4 (4.0%)

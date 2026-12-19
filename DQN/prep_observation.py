@@ -103,9 +103,11 @@ def get_observation_features(state):
         "directional_space_ratio_down": directional_space_ratio[2],
         "directional_space_ratio_left": directional_space_ratio[3],
 
+        # Iteration 11
+        "food_path_distance": food_path_distance,
 
-        #"food_path_distance": food_path_distance,
-        #"food_reachable": food_reachable,
+        # Iteration 12
+        "food_reachable": food_reachable,
 
 
     }
