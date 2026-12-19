@@ -4,7 +4,7 @@ Model ID: dqn_seed0_steps250000
 Model path: results\dqn_seed0_steps250000\dqn.zip
 Sparring model ID: sparring_dqn
 Sparring model path: results\dqn_seed0_steps250000\sparring_dqn.zip
-Turn Limit: 250
+Turn Limit: 2500
 
 ---------- DQN parameters ----------
 device: cpu

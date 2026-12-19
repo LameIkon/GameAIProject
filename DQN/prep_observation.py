@@ -119,8 +119,8 @@ def get_observation_features(state):
         "food_health_margin":food_health_margin,
 
         # Iteration 16
-        "own_tail_direction_x": (own_tail_x - own_head_x) / (this_board["width"] - 1),
-        "own_tail_direction_y": (own_tail_y - own_head_y) / (this_board["height"] - 1),
+        #"own_tail_direction_x": (own_tail_x - own_head_x) / (this_board["width"] - 1),
+        #"own_tail_direction_y": (own_tail_y - own_head_y) / (this_board["height"] - 1),
 
     }
     return features
