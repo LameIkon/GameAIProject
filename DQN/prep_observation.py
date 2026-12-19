@@ -91,6 +91,13 @@ def get_observation_features(state):
         # Iteration 8
         #"food_urgency": food_urgency,
 
+        # Iteration 9
+        "wall_distance_left": wall_distances[0],
+        "wall_distance_right": wall_distances[1],
+        "wall_distance_down": wall_distances[2],
+        "wall_distance_up": wall_distances[3],
+
+
         #"directional_space_ratio_up": directional_space_ratio[0],
         #"directional_space_ratio_right": directional_space_ratio[1],
         #"directional_space_ratio_down": directional_space_ratio[2],
@@ -101,12 +108,6 @@ def get_observation_features(state):
         #"food_reachable": food_reachable,
 
 
-
-
-        #"wall_distance_left": wall_distances[0],
-        #"wall_distance_right": wall_distances[1],
-        #"wall_distance_down": wall_distances[2],
-        #"wall_distance_up": wall_distances[3],
     }
     return features
 
