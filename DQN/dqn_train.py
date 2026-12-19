@@ -18,24 +18,22 @@ from evaluation import evaluate_model
 import training_config
 
 # Remember to only have one observation active. We use this as a setting to switch between full view and black out mode
-from prep_observation import prepare_observation
+from prep_observation import prepare_observation, get_observation_size
 #from blackout_prep_observation import prepare_observation
 
-observation_number = 23 #+605
+
+# temporarily create a game to get the amount of observations
+initial_game = new_game(0)
+observation_number = get_observation_size(board(initial_game))
+initial_game.close()
+
 sparring_partner = None
 
 
 
 class MultiEnv(gym.Env):
-    """Stable Baselines3 requires the game to use the Gymnasium framework.
-     Here we wrap the efficient version of Battlesnake, called "HISSS"
-     such that it complies with Gymnasium's reset and step methods.
-
-    The agent chooses one of four direction IDs and receives seven observation
-    values (todo: this value needs to be adjusted when you change the prepare_observations).
-    HISSS applies the game rules; this class just forwards information in the right format.
-    """
     action_space = gym.spaces.Discrete(4)
+
     # todo: update the shape (third parameter) to match whatever you return in prepare_observations
     observation_space = gym.spaces.Box(-1., 1., (observation_number,), dtype=np.float32)
     def __init__(self):
@@ -81,17 +79,7 @@ def train(seed, steps, folder):
     env = MultiEnv()
     # The two hidden layers have 32 neurons each. After collecting initial experience,
     # SB3 trains every four moves. Epsilon stays at 0.15 so the snake keeps exploring.
-    options = dict(device="cpu",
-                   learning_rate=0.0001,
-                   buffer_size=1000000,
-                   learning_starts=256,
-                   gamma=0.99,
-                   train_freq=4,
-                   target_update_interval=10000,
-                   exploration_initial_eps=1.0,
-                   exploration_final_eps=0.15,
-                   policy_kwargs=dict(net_arch=[32,32])
-                   )
+    options = training_config.OPTIONS
 
     # and unpack options as keyword arguments. Create it once so it retains experience.
     model = DQN("MlpPolicy", env, seed=seed, **options)

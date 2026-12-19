@@ -1,5 +1,5 @@
 # Training configuration
-TRAINING_STEPS = 5000000
+TRAINING_STEPS = 10000
 TRAINING_SEED = 0
 
 # Evaluation configuration
@@ -14,6 +14,20 @@ TURN_LIMIT = 250
 REWARDS = {
     "death": -1,
     "win": 0,
-    "apple": 1,
+    "apple": 0.1,
     "step": -0.01
 }
+
+# DQN parameters
+OPTIONS = dict(
+    device="cpu",
+    learning_rate=0.0001,
+    buffer_size=1000000,
+    learning_starts=256,
+    gamma=0.99,
+    train_freq=4,
+    target_update_interval=10000,
+    exploration_initial_eps=1.0,
+    exploration_final_eps=0.15,
+    policy_kwargs=dict(net_arch=[32, 32])
+)

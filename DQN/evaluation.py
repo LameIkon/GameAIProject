@@ -30,15 +30,15 @@ def evaluate_model(model_path, sparring_path=None, nr_runs=training_config.EVALU
     draws = 0
     losses = 0
 
-    observation_feature_names = None
+    observation_feature = None
     def greedy(game):
-        nonlocal observation_feature_names
+        nonlocal observation_feature
 
         features = get_observation_features(board(game))
         observation = prepare_observation(board(game))
 
-        if observation_feature_names is None:
-            observation_feature_names = list(features.keys())
+        if observation_feature is None:
+            observation_feature = list(features.keys())
 
         observation = np.array(list(features.values()), dtype=np.float32)
 
@@ -162,19 +162,22 @@ def evaluate_model(model_path, sparring_path=None, nr_runs=training_config.EVALU
     summary.append(f"Sparring model path: {sparring_path}")
     summary.append(f"Turn Limit: {training_config.TURN_LIMIT}")
 
+    summary.append("\n---------- DQN parameters ----------")
+    for option_name, option_value in training_config.OPTIONS.items():
+        summary.append(f"{option_name}: {option_value}")
 
-    summary.append("\n---------- Training configurations ------------")
+    summary.append("\n---------- Training configurations ----------")
     summary.append(f"Training Steps: {training_config.TRAINING_STEPS}")
     summary.append(f"Training Seed: {training_config.TRAINING_SEED}")
 
-    summary.append("\n---------- Evaluation configurations ------------")
+    summary.append("\n---------- Evaluation configurations ----------")
     summary.append(f"Number of games: {nr_runs}")
     summary.append(f"Evaluation seed start: {seed_start}")
     summary.append(f"Evaluation turn limit: {training_config.EVALUATION_TURN_LIMIT}")
 
-    summary.append("\n----------observation features ----------")
-    summary.append(f"Observation feature count: {len(observation_feature_names)}")
-    for i, feature_name in enumerate(observation_feature_names):
+    summary.append("\n---------- observation features ----------")
+    summary.append(f"Observation feature count: {len(observation_feature)}")
+    for i, feature_name in enumerate(observation_feature):
         summary.append(f"{i}: {feature_name}")
 
     summary.append("\n---------- Reward values ----------")
@@ -218,11 +221,33 @@ def evaluate_model(model_path, sparring_path=None, nr_runs=training_config.EVALU
     # Convert summary into text
     summary_text = "\n".join(summary)
 
-    # Print summary
-    #print(summary_text)
-    print("\n".join(line for line in summary if not line.startswith(tuple(
-            f"{i}:" for i in range(len(observation_feature_names))))
-    ))
+
+    # Skip these for print in console
+    hidden_section = (
+        "CONFIGURATION",
+        "DQN parameters",
+        "Evaluation configurations",
+        "Training configurations",
+        "observation features",
+        "Reward values"
+    )
+
+    console_summary = []
+    skip_section = False
+
+    for line in summary:
+        heading = line.strip().strip("=").strip("-").strip()
+
+        if line.strip().startswith(("==========", "----------")):
+            skip_section = any(
+                hidden in heading for hidden in hidden_section
+            )
+
+        if not skip_section:
+            console_summary.append(line)
+
+    # Print filtered summary to console
+    print("\n".join(console_summary))
 
     # Save summary next to the CSV file
     summary_file = output_file.parent / "evaluation_summary.txt"

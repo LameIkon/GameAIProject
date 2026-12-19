@@ -1,0 +1,65 @@
+
+========== CONFIGURATION ==========
+Model ID: dqn_seed0_steps10000
+Model path: results\dqn_seed0_steps10000\dqn.zip
+Sparring model ID: sparring_dqn
+Sparring model path: results\dqn_seed0_steps10000\sparring_dqn.zip
+Turn Limit: 250
+
+---------- DQN parameters ----------
+device: cpu
+learning_rate: 0.0001
+buffer_size: 1000000
+learning_starts: 256
+gamma: 0.99
+train_freq: 4
+target_update_interval: 10000
+exploration_initial_eps: 1.0
+exploration_final_eps: 0.15
+policy_kwargs: {'net_arch': [32, 32]}
+
+---------- Training configurations ----------
+Training Steps: 10000
+Training Seed: 0
+
+---------- Evaluation configurations ----------
+Number of games: 100
+Evaluation seed start: 0
+Evaluation turn limit: 3000
+
+---------- observation features ----------
+Observation feature count: 7
+0: own_moves_safe_up
+1: own_moves_safe_right
+2: own_moves_safe_down
+3: own_moves_safe_left
+4: food_direction_x
+5: food_direction_y
+6: health
+
+---------- Reward values ----------
+death: -1
+win: 0
+apple: 0.1
+step: -0.01
+
+========== EVALUATION SUMMARY ==========
+Games: 100
+Wins: 0
+Draws: 100
+Losses: 0
+
+---------- Average ----------
+Average turns: 104.40
+Average apples: 0.50
+Average length: 3.50
+Average reward: -1.98
+
+---------- Median ----------
+Median turns: 101.00
+Median apples: 0.50
+Median length: 3.50
+Median reward: -1.99
+
+---------- Causes of death ----------
+out-of-health: 100 (100.0%)

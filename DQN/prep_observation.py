@@ -65,37 +65,45 @@ def get_observation_features(state):
     ]
 
     features = {
+
+        # Iteration 1
         "own_moves_safe_up": own_moves_safe[0],
         "own_moves_safe_right": own_moves_safe[1],
         "own_moves_safe_down": own_moves_safe[2],
         "own_moves_safe_left": own_moves_safe[3],
 
-        "directional_space_up": directional_space[0],
-        "directional_space_right": directional_space[1],
-        "directional_space_down": directional_space[2],
-        "directional_space_left": directional_space[3],
-
-        "directional_space_ratio_up": directional_space_ratio[0],
-        "directional_space_ratio_right": directional_space_ratio[1],
-        "directional_space_ratio_down": directional_space_ratio[2],
-        "directional_space_ratio_left": directional_space_ratio[3],
-
         "food_direction_x": (food["x"] - own_head_x) / (this_board["width"] - 1),
         "food_direction_y": (food["y"] - own_head_y) / (this_board["height"] - 1),
 
-        "food_path_distance": food_path_distance,
-        "food_reachable": food_reachable,
-
         "health": own_snake["health"] / 100,
-        "food_urgency": food_urgency,
-        "own_snake_length": our_snake_length,
 
-        "wall_distance_left": wall_distances[0],
-        "wall_distance_right": wall_distances[1],
-        "wall_distance_down": wall_distances[2],
-        "wall_distance_up": wall_distances[3],
+        #Iteration 2
+        #"directional_space_up": directional_space[0],
+        #"directional_space_right": directional_space[1],
+        #"directional_space_down": directional_space[2],
+        #"directional_space_left": directional_space[3],
+
+        #"directional_space_ratio_up": directional_space_ratio[0],
+        #"directional_space_ratio_right": directional_space_ratio[1],
+        #"directional_space_ratio_down": directional_space_ratio[2],
+        #"directional_space_ratio_left": directional_space_ratio[3],
+
+
+        #"food_path_distance": food_path_distance,
+        #"food_reachable": food_reachable,
+
+        #"food_urgency": food_urgency,
+        #"own_snake_length": our_snake_length,
+
+        #"wall_distance_left": wall_distances[0],
+        #"wall_distance_right": wall_distances[1],
+        #"wall_distance_down": wall_distances[2],
+        #"wall_distance_up": wall_distances[3],
     }
     return features
+
+def get_observation_size(state):
+    return len(get_observation_features(state))
 
 def get_board_representation(this_board, own_snake):
     width, height = this_board["width"], this_board["height"]
