@@ -14,8 +14,8 @@ TURN_LIMIT = 250
 REWARDS = {
     "death": -1,
     "win": 1.0,
-    "apple": 0.8,
-    "step": -0.01
+    "apple": 0.2,
+    "step": -0.05
 }
 
 # DQN parameters

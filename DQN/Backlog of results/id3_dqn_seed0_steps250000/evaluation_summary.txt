@@ -1,0 +1,67 @@
+
+========== CONFIGURATION ==========
+Model ID: dqn_seed0_steps250000
+Model path: results\dqn_seed0_steps250000\dqn.zip
+Sparring model ID: sparring_dqn
+Sparring model path: results\dqn_seed0_steps250000\sparring_dqn.zip
+Turn Limit: 250
+
+---------- DQN parameters ----------
+device: cpu
+learning_rate: 0.0001
+buffer_size: 1000000
+learning_starts: 256
+gamma: 0.99
+train_freq: 4
+target_update_interval: 10000
+exploration_initial_eps: 1.0
+exploration_final_eps: 0.15
+policy_kwargs: {'net_arch': [32, 32]}
+
+---------- Training configurations ----------
+Training Steps: 250000
+Training Seed: 0
+
+---------- Evaluation configurations ----------
+Number of games: 100
+Evaluation seed start: 0
+Evaluation turn limit: 3000
+
+---------- observation features ----------
+Observation feature count: 7
+0: own_moves_safe_up
+1: own_moves_safe_right
+2: own_moves_safe_down
+3: own_moves_safe_left
+4: food_direction_x
+5: food_direction_y
+6: health
+
+---------- Reward values ----------
+death: -1
+win: 1.0
+apple: 0.2
+step: -0.05
+
+========== EVALUATION SUMMARY ==========
+Games: 100
+Wins: 0
+Draws: 100
+Losses: 0
+
+---------- Average ----------
+Average turns: 169.34
+Average apples: 16.54
+Average length: 19.54
+Average reward: -5.28
+
+---------- Median ----------
+Median turns: 158.50
+Median apples: 16.00
+Median length: 19.00
+Median reward: -5.03
+
+---------- Causes of death ----------
+snake-self-collision: 76 (76.0%)
+wall-collision: 23 (23.0%)
+out-of-health: 1 (1.0%)
