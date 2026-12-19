@@ -17,6 +17,7 @@ def get_observation_features(state):
     own_head_x, own_head_y = own_snake["head"]["x"], own_snake["head"]["y"]
     body = [(p["x"], p["y"]) for p in own_snake["body"]]
     blocked = body if len(body) < own_snake["length"] else body[:-1]
+    own_tail_x, own_tail_y = body[-1]
 
     # Own movement safety
     own_moves_safe = [
@@ -117,7 +118,9 @@ def get_observation_features(state):
         # Iteration 13
         "food_health_margin":food_health_margin,
 
-
+        # Iteration 16
+        "own_tail_direction_x": (own_tail_x - own_head_x) / (this_board["width"] - 1),
+        "own_tail_direction_y": (own_tail_y - own_head_y) / (this_board["height"] - 1),
 
     }
     return features
