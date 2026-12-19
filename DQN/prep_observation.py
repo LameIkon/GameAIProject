@@ -64,6 +64,7 @@ def get_observation_features(state):
         (this_board["height"] - 1 - own_head_y) / (this_board["height"] - 1)
     ]
 
+    # REMEMBER new features must get added as last element. It acts like a queue. Iteration number says what iteration it got introduced
     features = {
 
         # Iteration 1
@@ -77,11 +78,11 @@ def get_observation_features(state):
 
         "health": own_snake["health"] / 100,
 
-        #Iteration 2
-        #"directional_space_up": directional_space[0],
-        #"directional_space_right": directional_space[1],
-        #"directional_space_down": directional_space[2],
-        #"directional_space_left": directional_space[3],
+        #Iteration 5
+        "directional_space_up": directional_space[0],
+        "directional_space_right": directional_space[1],
+        "directional_space_down": directional_space[2],
+        "directional_space_left": directional_space[3],
 
         #"directional_space_ratio_up": directional_space_ratio[0],
         #"directional_space_ratio_right": directional_space_ratio[1],
