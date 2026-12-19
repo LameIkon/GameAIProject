@@ -44,8 +44,8 @@ Observation feature count: 12
 
 ---------- Reward values ----------
 death: -1
-win: 1.0
-apple: 0.2
+win: 0.0
+apple: 1.0
 step: -0.01
 
 ========== EVALUATION SUMMARY ==========
@@ -55,17 +55,18 @@ Draws: 100
 Losses: 0
 
 ---------- Average ----------
-Average turns: 253.31
-Average apples: 9.15
-Average length: 12.15
-Average reward: -1.60
+Average turns: 285.33
+Average apples: 23.29
+Average length: 26.29
+Average reward: 19.68
 
 ---------- Median ----------
-Median turns: 228.00
-Median apples: 8.00
-Median length: 11.00
-Median reward: -1.51
+Median turns: 277.00
+Median apples: 23.00
+Median length: 26.00
+Median reward: 19.44
 
 ---------- Causes of death ----------
-out-of-health: 93 (93.0%)
-snake-self-collision: 7 (7.0%)
+snake-self-collision: 67 (67.0%)
+out-of-health: 18 (18.0%)
+wall-collision: 15 (15.0%)

@@ -13,8 +13,8 @@ TURN_LIMIT = 250
 # Game reward values
 REWARDS = {
     "death": -1,
-    "win": 1.0,
-    "apple": 0.2,
+    "win": 0.0,
+    "apple": 1.0,
     "step": -0.01
 }
 
