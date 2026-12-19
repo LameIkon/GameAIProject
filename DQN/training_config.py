@@ -14,7 +14,7 @@ TURN_LIMIT = 250
 REWARDS = {
     "death": -1,
     "win": 1.0,
-    "apple": 0.1,
+    "apple": 0.8,
     "step": -0.01
 }
 
