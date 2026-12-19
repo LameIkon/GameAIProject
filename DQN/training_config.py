@@ -15,7 +15,7 @@ REWARDS = {
     "death": -1,
     "win": 1.0,
     "apple": 0.2,
-    "step": -0.05
+    "step": -0.01
 }
 
 # DQN parameters
