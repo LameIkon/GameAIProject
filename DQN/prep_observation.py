@@ -1,5 +1,4 @@
 import numpy as np
-from fontTools.designspaceLib.types import clamp
 from board_calculations import get_directional_space, find_food_path
 
 DELTAS = ((0, 1), (1, 0), (0, -1), (-1, 0))
