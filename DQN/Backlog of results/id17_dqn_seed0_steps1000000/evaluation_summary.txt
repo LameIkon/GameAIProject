@@ -1,0 +1,85 @@
+
+========== CONFIGURATION ==========
+Model ID: dqn_seed0_steps1000000
+Model path: results\dqn_seed0_steps1000000\dqn.zip
+Sparring model ID: sparring_dqn
+Sparring model path: results\dqn_seed0_steps1000000\sparring_dqn.zip
+Turn Limit: 250
+
+---------- DQN parameters ----------
+device: cpu
+learning_rate: 0.0001
+buffer_size: 1000000
+learning_starts: 256
+gamma: 0.99
+train_freq: 4
+target_update_interval: 10000
+exploration_initial_eps: 1.0
+exploration_final_eps: 0.15
+policy_kwargs: {'net_arch': [32, 32]}
+
+---------- Training configurations ----------
+Training Steps: 1000000
+Training Seed: 0
+
+---------- Evaluation configurations ----------
+Number of games: 1000
+Evaluation seed start: 0
+Evaluation turn limit: 3000
+
+---------- observation features ----------
+Observation feature count: 25
+0: own_moves_safe_up
+1: own_moves_safe_right
+2: own_moves_safe_down
+3: own_moves_safe_left
+4: food_direction_x
+5: food_direction_y
+6: health
+7: directional_space_up
+8: directional_space_right
+9: directional_space_down
+10: directional_space_left
+11: own_snake_length
+12: wall_distance_left
+13: wall_distance_right
+14: wall_distance_down
+15: wall_distance_up
+16: directional_space_ratio_up
+17: directional_space_ratio_right
+18: directional_space_ratio_down
+19: directional_space_ratio_left
+20: food_path_distance
+21: food_reachable
+22: food_health_margin
+23: own_tail_direction_x
+24: own_tail_direction_y
+
+---------- Reward values ----------
+death: -1
+win: 0.0
+apple: 1.0
+step: -0.01
+
+========== EVALUATION SUMMARY ==========
+Games: 1000
+Wins: 0
+Draws: 1000
+Losses: 0
+
+---------- Average ----------
+Average turns: 448.16
+Average apples: 27.22
+Average length: 30.22
+Average reward: 22.02
+
+---------- Median ----------
+Median turns: 452.00
+Median apples: 28.00
+Median length: 31.00
+Median reward: 22.70
+
+---------- Causes of death ----------
+snake-self-collision: 584 (58.4%)
+wall-collision: 249 (24.9%)
+out-of-health: 167 (16.7%)
