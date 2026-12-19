@@ -31,14 +31,18 @@ def get_observation_features(state):
                default=own_snake["head"])
 
     # A* food path
-    food_direction, food_path_distance = find_food_path(this_board, own_snake)
+    food_direction, raw_food_path_distance = find_food_path(this_board, own_snake)
 
-    if food_path_distance is None:
+    if raw_food_path_distance is None:
         food_path_distance = 0.0
         food_reachable = 0.0
+        food_health_margin = -1.0
     else:
-        food_path_distance = min(food_path_distance / board_size, 1)
-        food_reachable = 1.0
+        food_path_distance = min(raw_food_path_distance / board_size, 1)
+        food_reachable = 1.0 / (1.0 + food_path_distance)
+
+        # Check if we are within margin of reaching food before starving
+        food_health_margin = (own_snake["health"] - food_path_distance) / 100
 
     # accessible space direction relative to board size
     directional_space = get_directional_space(this_board, own_snake)
@@ -63,6 +67,8 @@ def get_observation_features(state):
         own_head_y / (this_board["height"] - 1),
         (this_board["height"] - 1 - own_head_y) / (this_board["height"] - 1)
     ]
+
+
 
     # REMEMBER new features must get added as last element. It acts like a queue. Iteration number says what iteration it got introduced
     features = {
@@ -106,9 +112,11 @@ def get_observation_features(state):
         # Iteration 11
         "food_path_distance": food_path_distance,
 
-        # Iteration 12
+        # Iteration 12 - updated logic in iteration 14
         "food_reachable": food_reachable,
 
+        # Iteration 13
+        "food_health_margin":food_health_margin
 
     }
     return features
