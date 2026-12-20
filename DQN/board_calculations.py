@@ -4,20 +4,11 @@ import numpy as np
 
 DELTAS = ((0, 1), (1, 0), (0, -1), (-1, 0))
 
-def calculate_accessible_space(board, own_snake, next_head, will_grow):
+def calculate_accessible_space(board, own_snake, next_head):
     width, height = board["width"], board["height"]
 
     #Occupied spaces
-    blocked_spaces = set()
-
-    for snake in board["snakes"]:
-        for part in snake["body"]:
-            blocked_spaces.add((part["x"], part["y"]))
-
-    # Condition for if The tail moves away, unless we eat food
-    if not will_grow:
-        tail = own_snake["body"][-1]
-        blocked_spaces.discard((tail["x"], tail["y"])) # don't consider tail
+    blocked_spaces = get_blocked_spaces(board, own_snake, next_head)
 
     # The proposed head position needs to be in an available space
     if next_head in blocked_spaces:
@@ -65,13 +56,6 @@ def get_directional_space(board, own_snake):
     head_x, head_y = own_snake["head"]["x"], own_snake["head"]["y"]
     width, height = board["width"], board["height"]
 
-    # Food Positions
-    food_positions = set()
-
-    for food in board["food"]:
-        food_positions.add((food["x"], food["y"]))
-
-
     space_values = []
 
     # Check neighboring positions
@@ -86,9 +70,7 @@ def get_directional_space(board, own_snake):
 
         next_head = (next_x, next_y)
 
-        will_grow = next_head in food_positions # if we get an apple in that position
-
-        available_spaces = calculate_accessible_space(board, own_snake, next_head, will_grow)
+        available_spaces = calculate_accessible_space(board, own_snake, next_head)
 
         # Normalize between 0 and 1
         space_values.append(available_spaces / (width * height))
@@ -188,3 +170,69 @@ def find_food_path(board, own_snake):
             heapq.heappush(queue, (new_cost + heuristic, new_cost, counter, next_position, new_path))
 
     return  None, None
+
+def predict_opponent_moves(opponent, board):
+    width, height = board["width"], board["height"]
+    head = opponent["head"]
+
+    current_head = (head["x"], head["y"])
+    predictions = []
+
+    for delta_x, delta_y in DELTAS:
+        next_x = head["x"] + delta_x
+        next_y = head["y"] + delta_y
+
+        # Skip positions if outside grid
+        if next_x < 0 or next_x >= width or next_y < 0 or next_y >= height:
+            continue
+
+        # Skip blocked positions
+        blocked_spaces = get_blocked_spaces(board, opponent, (next_x, next_y))
+
+        if (next_x, next_y) in blocked_spaces:
+            continue
+
+        predictions.append((next_x, next_y))
+
+    return current_head, predictions
+
+def predict_all_opponents(board, own_snake):
+    opponent_predictions = {}
+
+    for opponent in board["snakes"]:
+        if opponent["id"] == own_snake["id"]:
+            continue
+
+        current_head, predictions = predict_opponent_moves(opponent, board)
+
+        opponent_predictions[opponent["id"]] = {
+            "current_head": current_head,
+            "possible_moves": predictions
+        }
+
+    return opponent_predictions
+
+def get_blocked_spaces(board, snake=None, next_head=None):
+    blocked_spaces = set()
+
+    # Food Positions
+    food_positions = set()
+    for food in board["food"]:
+        food_positions.add((food["x"], food["y"]))
+
+    will_grow = False
+    if next_head is not None:
+        will_grow = next_head in food_positions
+
+
+    for found_snake in board["snakes"]:
+        for part in found_snake["body"]:
+            blocked_spaces.add((part["x"], part["y"]))
+
+        # Exclude tail if predicted won't grow
+        if snake is not None and found_snake["id"] == snake["id"]:
+            if not will_grow:
+                tail = found_snake["body"][-1]
+                blocked_spaces.discard((tail["x"], tail["y"]))
+
+    return blocked_spaces

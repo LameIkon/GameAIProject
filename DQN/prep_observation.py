@@ -1,5 +1,5 @@
 import numpy as np
-from board_calculations import get_directional_space, find_food_path
+from board_calculations import get_directional_space, find_food_path, predict_all_opponents
 
 DELTAS = ((0, 1), (1, 0), (0, -1), (-1, 0))
 
@@ -68,6 +68,19 @@ def get_observation_features(state, previous_isolated_space=None):
         (this_board["height"] - 1 - own_head_y) / (this_board["height"] - 1)
     ]
 
+    # Predict opponents moving direction
+    opponent_predictions = predict_all_opponents(this_board, own_snake)
+    opponent_threats = [0, 0, 0, 0]
+
+    for prediction in opponent_predictions.values():
+        for move in prediction["possible_moves"]:
+            dx = move[0] - own_head_x
+            dy = move[1] - own_head_y
+
+            if (dx, dy) in DELTAS:
+                direction_index = DELTAS.index((dx, dy))
+                opponent_threats[direction_index] += 1
+
     # REMEMBER new features must get added as last element. It acts like a queue. Iteration number says what iteration it got introduced
     features = {
 
@@ -122,6 +135,13 @@ def get_observation_features(state, previous_isolated_space=None):
 
         # Iteration 18 - only existed in this iteration (code removed)
         #"isolated_space": current_isolated_space,
+
+        # Iteration 20
+        "opponent_threat_up": opponent_threats[0] / 3,
+        "opponent_threat_right": opponent_threats[1] / 3,
+        "opponent_threat_down": opponent_threats[2] / 3,
+        "opponent_threat_left": opponent_threats[3] / 3,
+
 
     }
     return features
