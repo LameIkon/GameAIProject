@@ -1,0 +1,92 @@
+
+========== CONFIGURATION ==========
+Model ID: dqn_seed0_steps250000
+Model path: results\dqn_seed0_steps250000\dqn.zip
+Sparring model ID: sparring_dqn
+Sparring model path: results\dqn_seed0_steps250000\sparring_dqn.zip
+Turn Limit: 250
+
+---------- DQN parameters ----------
+device: cpu
+learning_rate: 0.0001
+buffer_size: 1000000
+learning_starts: 256
+gamma: 0.99
+train_freq: 4
+target_update_interval: 10000
+exploration_initial_eps: 1.0
+exploration_final_eps: 0.15
+policy_kwargs: {'net_arch': [32, 32]}
+
+---------- Training configurations ----------
+Training Steps: 250000
+Training Seed: 0
+
+---------- Evaluation configurations ----------
+Number of games: 100
+Evaluation seed start: 0
+Evaluation turn limit: 3000
+
+---------- observation features ----------
+Observation feature count: 31
+0: own_moves_safe_up
+1: own_moves_safe_right
+2: own_moves_safe_down
+3: own_moves_safe_left
+4: food_direction_x
+5: food_direction_y
+6: health
+7: directional_space_up
+8: directional_space_right
+9: directional_space_down
+10: directional_space_left
+11: own_snake_length
+12: wall_distance_left
+13: wall_distance_right
+14: wall_distance_down
+15: wall_distance_up
+16: directional_space_ratio_up
+17: directional_space_ratio_right
+18: directional_space_ratio_down
+19: directional_space_ratio_left
+20: food_path_distance
+21: food_reachable
+22: food_health_margin
+23: opponent_threat_up
+24: opponent_threat_right
+25: opponent_threat_down
+26: opponent_threat_left
+27: opponent_threat_presence_up
+28: opponent_threat_presence_right
+29: opponent_threat_presence_down
+30: opponent_threat_presence_left
+
+---------- Reward values ----------
+death: -1
+win: 0.0
+apple: 1.0
+step: -0.01
+
+========== EVALUATION SUMMARY ==========
+Games: 100
+Wins: 42
+Draws: 6
+Losses: 52
+
+---------- Average ----------
+Average turns: 93.08
+Average apples: 3.74
+Average length: 6.86
+Average reward: -4.44
+
+---------- Median ----------
+Median turns: 83.50
+Median apples: 3.00
+Median length: 6.00
+Median reward: 1.48
+
+---------- Causes of death ----------
+head-collision: 33 (33.0%)
+snake-collision: 18 (18.0%)
+out-of-health: 6 (6.0%)
+snake-self-collision: 1 (1.0%)

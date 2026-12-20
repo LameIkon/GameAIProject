@@ -207,7 +207,8 @@ def predict_all_opponents(board, own_snake):
 
         opponent_predictions[opponent["id"]] = {
             "current_head": current_head,
-            "possible_moves": predictions
+            "possible_moves": predictions,
+            "length": len(opponent["body"]),
         }
 
     return opponent_predictions

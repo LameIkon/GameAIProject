@@ -70,16 +70,42 @@ def get_observation_features(state, previous_isolated_space=None):
 
     # Predict opponents moving direction
     opponent_predictions = predict_all_opponents(this_board, own_snake)
-    opponent_threats = [0, 0, 0, 0]
+    opponent_threats = [None, None, None, None] # Indicate between negative, 0, positive. negative = we are larger, 0 = equal, positive = we are smaller
+    opponent_threat_presence = [0.0, 0.0, 0.0, 0.0] # sets to 1 if opponent can enter that space
 
     for prediction in opponent_predictions.values():
+
+        opponent_length = prediction["length"]
+
+        length_difference = (opponent_length - len(own_snake["body"])) / board_size
+
         for move in prediction["possible_moves"]:
             dx = move[0] - own_head_x
             dy = move[1] - own_head_y
 
             if (dx, dy) in DELTAS:
                 direction_index = DELTAS.index((dx, dy))
-                opponent_threats[direction_index] += 1
+
+                opponent_threat_presence[direction_index] = 1.0 # Opponent head can enter that tile
+                current_threat = opponent_threats[direction_index] # Tile direction
+
+                if current_threat is None:
+                    opponent_threats[direction_index] = length_difference
+                else: # reason current threat is none is for the max logic. Otherwise we cant compare with snakes smaller than us
+                    opponent_threats[direction_index] = max(
+                        opponent_threats[direction_index],
+                        length_difference
+                    )
+
+    finalize_opponent_threats = []
+
+    for threat in opponent_threats:
+        if threat is None:
+            finalize_opponent_threats.append(0.0)
+        else:
+            finalize_opponent_threats.append(threat)
+    opponent_threats = finalize_opponent_threats
+
 
     # REMEMBER new features must get added as last element. It acts like a queue. Iteration number says what iteration it got introduced
     features = {
@@ -143,7 +169,10 @@ def get_observation_features(state, previous_isolated_space=None):
         "opponent_threat_left": opponent_threats[3] / 3,
 
         # Iteration 21
-
+        "opponent_threat_presence_up": opponent_threat_presence[0],
+        "opponent_threat_presence_right": opponent_threat_presence[1],
+        "opponent_threat_presence_down": opponent_threat_presence[2],
+        "opponent_threat_presence_left": opponent_threat_presence[3],
 
     }
     return features
