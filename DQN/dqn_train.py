@@ -47,7 +47,6 @@ class MultiEnv(gym.Env):
         # Only score and apples restart here; steps and history span all episodes.
         self.game = new_game(self.np_random.integers(2**31-1))
         self.score, self.apples = 0., 0
-        self.previous_isolated_space = 0.0
         return prepare_observation(board(self.game)), {}
 
     def step(self, action):

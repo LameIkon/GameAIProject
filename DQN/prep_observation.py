@@ -72,12 +72,6 @@ def get_observation_features(state, previous_isolated_space=None):
     # Blocked spaces
     current_isolated_space = calculate_isolated_space(this_board, own_snake)
 
-    if previous_isolated_space is None:
-        isolated_space_change = 0.0
-    else:
-        isolated_space_change = current_isolated_space - previous_isolated_space
-
-
     # REMEMBER new features must get added as last element. It acts like a queue. Iteration number says what iteration it got introduced
     features = {
 
@@ -132,7 +126,6 @@ def get_observation_features(state, previous_isolated_space=None):
 
         # Iteration 18
         "isolated_space": current_isolated_space,
-        "isolated_space_change": isolated_space_change,
 
     }
     return features
