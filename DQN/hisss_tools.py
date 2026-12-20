@@ -80,11 +80,15 @@ def advance(game, action, step, sparring_partner):
 
     step_count = step
     threshold_steps = 100000 # How long we will train with rule based agents. Remember to update in dqn.train also
+    opponent_switching = False # We are only training with rule based at the moment
 
     for i in game.players_at_turn(): # Snakes that will do a turn.
         if i == 0: # primary snake
             actions.append(int(action)) # add primary snake
-        elif threshold_steps >= step_count: # RB opponents
+
+
+
+        elif not opponent_switching or threshold_steps >= step_count: # RB opponents
             opponent_state = json.loads(hisss.to_battlesnake_json(game, player=i))
             opponent_action = rb_move(opponent_state)
             actions.append(int(opponent_action))  # add opponent

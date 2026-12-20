@@ -69,24 +69,25 @@ step: -0.01
 
 ========== EVALUATION SUMMARY ==========
 Games: 100
-Wins: 42
-Draws: 6
-Losses: 52
+Wins: 44
+Draws: 2
+Losses: 54
 
 ---------- Average ----------
-Average turns: 93.08
-Average apples: 3.74
-Average length: 6.86
-Average reward: -4.44
+Average turns: 80.41
+Average apples: 3.21
+Average length: 6.30
+Average reward: -1.28
 
 ---------- Median ----------
-Median turns: 83.50
+Median turns: 70.50
 Median apples: 3.00
 Median length: 6.00
-Median reward: 1.48
+Median reward: 1.44
 
 ---------- Causes of death ----------
-head-collision: 33 (33.0%)
-snake-collision: 18 (18.0%)
-out-of-health: 6 (6.0%)
+snake-collision: 28 (28.0%)
+head-collision: 23 (23.0%)
+out-of-health: 3 (3.0%)
+wall-collision: 1 (1.0%)
 snake-self-collision: 1 (1.0%)
