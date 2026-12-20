@@ -142,48 +142,11 @@ def get_observation_features(state, previous_isolated_space=None):
         "opponent_threat_down": opponent_threats[2] / 3,
         "opponent_threat_left": opponent_threats[3] / 3,
 
+        # Iteration 21
+
 
     }
     return features
 
 def get_observation_size(state):
     return len(get_observation_features(state))
-
-def get_board_representation(this_board, own_snake):
-    width, height = this_board["width"], this_board["height"]
-
-    """
-    This function is designed to figure out which part of the board is occupied by something or not.
-    -   0 means the space is empty
-    -   1 means the space is occupied
-    """
-
-    # Board channels
-    board = np.zeros((5, height, width), dtype=np.float32) # Board of 6 arrays with a matrix shape based on height and width
-
-    # Channel 0: Own Head
-    own_head_x, own_head_y = own_snake["head"]["x"], own_snake["head"]["y"]
-    board[0, own_head_y, own_head_x] = 1
-
-    # Channel 1: Own Body
-    for part in own_snake["body"]:
-        board[1, part["y"], part["x"]] = 1
-
-    # Channel 2 and 3: Enemy head and body
-    for snake in this_board["snakes"]:
-        if snake["id"] == own_snake["id"]:
-            continue
-
-        # Enemy head
-        enemy_head_x, enemy_head_y = snake["head"]["x"], snake["head"]["y"]
-        board[2, enemy_head_y, enemy_head_x] = 1
-
-        # Enemy body
-        for body in snake["body"]:
-            board[3, body["y"], body["x"]] = 1
-
-    # Channel 4: Food
-    for food in this_board["food"]:
-        board[4, food["y"], food["x"]] = 1
-
-    return board
