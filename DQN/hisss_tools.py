@@ -30,7 +30,7 @@ def new_game(seed):
     import hisss
     seed_native(seed)
 
-    config = hisss.BattleSnakeConfig(w=11, h=11, num_players=1, min_food=1, food_spawn_chance=0, all_actions_legal=True)
+    config = hisss.BattleSnakeConfig(w=11, h=11, num_players=4, min_food=1, food_spawn_chance=0, all_actions_legal=True)
     return hisss.BattleSnakeGame(config)
 
 
@@ -256,7 +256,7 @@ def replay(policy, seed, gif, title):
             action = policy(game)
             # Simulations may consume native random draws: give real play its own seed stream.
             seed_native(real_rng.integers(2**31-1))
-            reward, _, ate = advance(game, action, 1111111, sparring_partner) # remember to change step count to display which agent in gif replay
+            reward, _, ate = advance(game, action, 0, sparring_partner) # remember to change step count to display which agent in gif replay
             apples += ate
             total += reward
             if game.is_terminal():
