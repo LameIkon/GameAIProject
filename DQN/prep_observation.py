@@ -1,5 +1,5 @@
 import numpy as np
-from board_calculations import get_directional_space, find_food_path, calculate_isolated_space
+from board_calculations import get_directional_space, find_food_path
 
 DELTAS = ((0, 1), (1, 0), (0, -1), (-1, 0))
 
@@ -68,10 +68,6 @@ def get_observation_features(state, previous_isolated_space=None):
         (this_board["height"] - 1 - own_head_y) / (this_board["height"] - 1)
     ]
 
-
-    # Blocked spaces
-    current_isolated_space = calculate_isolated_space(this_board, own_snake)
-
     # REMEMBER new features must get added as last element. It acts like a queue. Iteration number says what iteration it got introduced
     features = {
 
@@ -124,8 +120,8 @@ def get_observation_features(state, previous_isolated_space=None):
         #"own_tail_direction_x": (own_tail_x - own_head_x) / (this_board["width"] - 1),
         #"own_tail_direction_y": (own_tail_y - own_head_y) / (this_board["height"] - 1),
 
-        # Iteration 18
-        "isolated_space": current_isolated_space,
+        # Iteration 18 - only existed in this iteration (code removed)
+        #"isolated_space": current_isolated_space,
 
     }
     return features
