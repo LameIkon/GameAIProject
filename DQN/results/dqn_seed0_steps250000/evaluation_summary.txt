@@ -6,6 +6,14 @@ Sparring model ID: sparring_dqn
 Sparring model path: results\dqn_seed0_steps250000\sparring_dqn.zip
 Turn Limit: 250
 
+---------- HISSS configurations ----------
+w: 11
+h: 11
+num_players: 4
+min_food: 1
+food_spawn_chance: 0
+all_actions_legal: True
+
 ---------- DQN parameters ----------
 device: cpu
 learning_rate: 0.0001
@@ -21,6 +29,9 @@ policy_kwargs: {'net_arch': [32, 32]}
 ---------- Training configurations ----------
 Training Steps: 250000
 Training Seed: 0
+opponent_switching: True
+Threshold_save_agent: 10000
+Threshold_save_increment: 5000
 
 ---------- Evaluation configurations ----------
 Number of games: 100
@@ -71,28 +82,27 @@ body_collision_kill: 0.1
 
 ========== EVALUATION SUMMARY ==========
 Games: 100
-Wins: 46
-Draws: 2
-Losses: 52
+Wins: 34
+Draws: 15
+Losses: 51
 
 ---------- Kills statistics ----------
-head collision kills: 3
-body collision kills: 2
+head collision kills: 1
+body collision kills: 8
 
 ---------- Average ----------
-Average turns: 84.86
-Average apples: 3.19
+Average turns: 73.77
+Average apples: 3.10
 Average length: 6.32
-Average reward: -2.23
+Average reward: -5.88
 
 ---------- Median ----------
-Median turns: 78.50
-Median apples: 3.00
+Median turns: 61.00
+Median apples: 2.00
 Median length: 6.00
-Median reward: 1.85
+Median reward: 1.06
 
 ---------- Causes of death ----------
-head-collision: 31 (31.0%)
-snake-collision: 19 (19.0%)
-out-of-health: 3 (3.0%)
-wall-collision: 1 (1.0%)
+head-collision: 58 (58.0%)
+snake-collision: 7 (7.0%)
+out-of-health: 1 (1.0%)

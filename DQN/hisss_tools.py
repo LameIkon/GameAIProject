@@ -30,7 +30,7 @@ def new_game(seed):
     import hisss
     seed_native(seed)
 
-    config = hisss.BattleSnakeConfig(w=11, h=11, num_players=4, min_food=1, food_spawn_chance=0, all_actions_legal=True)
+    config = hisss.BattleSnakeConfig(**training_config.BATTLESNAKE_CONFIG)
     return hisss.BattleSnakeGame(config)
 
 
@@ -90,8 +90,8 @@ def advance(game, action, step, sparring_partner):
 
     # Retrieve snake data in preparation to advance game
     step_count = step
-    threshold_steps = 100000 # How long we will train with rule based agents. Remember to update in dqn.train also
-    opponent_switching = False # We are only training with rule based at the moment
+    threshold_steps = training_config.THRESHOLD_STEPS_BEFORE_SWITCHING # 100000 # How long we will train with rule based agents. Remember to update in dqn.train also
+    opponent_switching = training_config.OPPONENT_SWITCHING  # We are only training with rule based at the moment
 
     actions = []  # All snakes actions
     for i in snakes: # Snakes that will do a turn.

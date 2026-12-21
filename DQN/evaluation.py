@@ -169,6 +169,10 @@ def evaluate_model(model_path, sparring_path=None, nr_runs=training_config.EVALU
     summary.append(f"Sparring model path: {sparring_path}")
     summary.append(f"Turn Limit: {training_config.TURN_LIMIT}")
 
+    summary.append("\n---------- HISSS configurations ----------")
+    for setting_name, setting_value in training_config.BATTLESNAKE_CONFIG.items():
+        summary.append(f"{setting_name}: {setting_value}")
+
     summary.append("\n---------- DQN parameters ----------")
     for option_name, option_value in training_config.OPTIONS.items():
         summary.append(f"{option_name}: {option_value}")
@@ -176,6 +180,9 @@ def evaluate_model(model_path, sparring_path=None, nr_runs=training_config.EVALU
     summary.append("\n---------- Training configurations ----------")
     summary.append(f"Training Steps: {training_config.TRAINING_STEPS}")
     summary.append(f"Training Seed: {training_config.TRAINING_SEED}")
+    summary.append(f"opponent_switching: {training_config.OPPONENT_SWITCHING}")
+    summary.append(f"Threshold_save_agent: {training_config.THRESHOLD_SAVE_AGENT}")
+    summary.append(f"Threshold_save_increment: {training_config.THRESHOLD_SAVE_INCREMENT}")
 
     summary.append("\n---------- Evaluation configurations ----------")
     summary.append(f"Number of games: {nr_runs}")
@@ -238,6 +245,7 @@ def evaluate_model(model_path, sparring_path=None, nr_runs=training_config.EVALU
     # Skip these for print in console
     hidden_section = (
         "CONFIGURATION",
+        "HISSS configurations",
         "DQN parameters",
         "Evaluation configurations",
         "Training configurations",

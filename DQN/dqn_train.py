@@ -88,10 +88,9 @@ def train(seed, steps, folder):
         raise NotImplementedError("Set the model two lines above.")
     try:
         steps_left = steps
-        threshold_save_agent = 10000 # when we want to save copy of dqn agent
-        threshold_save_increment = 5000 # subsequent threshold for getting a new agent
+        threshold_save_agent = training_config.THRESHOLD_SAVE_AGENT   #10000 # when we want to save copy of dqn agent
+        threshold_save_increment = training_config.THRESHOLD_SAVE_INCREMENT #5000 # subsequent threshold for getting a new agent
 
-        number_of_blocks = ceil(steps / 2000)
         folder.mkdir(parents=True, exist_ok=True)
         #for _ in range(number_of_blocks):
         while steps_left > 0:

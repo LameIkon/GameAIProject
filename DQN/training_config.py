@@ -10,6 +10,22 @@ EVALUATION_SEED_START = 0
 # Game configuration
 TURN_LIMIT = 250
 
+# When to switch to DQN copy agent
+OPPONENT_SWITCHING = True
+THRESHOLD_STEPS_BEFORE_SWITCHING = 100000
+THRESHOLD_SAVE_AGENT = 10000  # when we want to save copy of dqn agent
+THRESHOLD_SAVE_INCREMENT = 5000  # subsequent threshold for getting a new agent
+
+# HISSS settings
+BATTLESNAKE_CONFIG = {
+    "w": 11,
+    "h": 11,
+    "num_players": 4,
+    "min_food": 1,
+    "food_spawn_chance": 0,
+    "all_actions_legal": True,
+}
+
 # Game reward values
 REWARDS = {
     "death": -1,
