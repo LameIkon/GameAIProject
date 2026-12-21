@@ -71,29 +71,29 @@ body_collision_kill: 0.1
 
 ========== EVALUATION SUMMARY ==========
 Games: 100
-Wins: 49
+Wins: 40
 Draws: 2
-Losses: 49
+Losses: 58
 
 ---------- Kills statistics ----------
-head collision kills: 11
+head collision kills: 6
 body collision kills: 6
 
 ---------- Average ----------
-Average turns: 82.67
-Average apples: 3.60
-Average length: 6.67
-Average reward: 1.29
+Average turns: 78.08
+Average apples: 2.94
+Average length: 6.08
+Average reward: -3.50
 
 ---------- Median ----------
-Median turns: 76.50
+Median turns: 73.00
 Median apples: 3.00
 Median length: 6.00
-Median reward: 2.09
+Median reward: 1.45
 
 ---------- Causes of death ----------
-snake-collision: 21 (21.0%)
-head-collision: 20 (20.0%)
-out-of-health: 5 (5.0%)
-wall-collision: 3 (3.0%)
-snake-self-collision: 2 (2.0%)
+head-collision: 29 (29.0%)
+snake-collision: 16 (16.0%)
+snake-self-collision: 7 (7.0%)
+out-of-health: 4 (4.0%)
+wall-collision: 4 (4.0%)

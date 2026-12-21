@@ -313,7 +313,7 @@ def replay(policy, seed, gif, title):
             action = policy(game)
             # Simulations may consume native random draws: give real play its own seed stream.
             seed_native(real_rng.integers(2**31-1))
-            reward, _, ate = advance(game, action, 0, sparring_partner) # remember to change step count to display which agent in gif replay
+            reward, _, ate, _, _ = advance(game, action, 0, sparring_partner) # remember to change step count to display which agent in gif replay
             apples += ate
             total += reward
             if game.is_terminal():

@@ -51,7 +51,7 @@ class MultiEnv(gym.Env):
 
     def step(self, action):
         """Apply one move and return (next observation, reward, terminated, truncated, info)."""
-        reward, dead, ate = advance(self.game, action, self.steps, sparring_partner)
+        reward, dead, ate, _, _ = advance(self.game, action, self.steps, sparring_partner)
         self.steps += 1
         self.score += reward
         self.apples += ate

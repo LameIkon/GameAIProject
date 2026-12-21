@@ -1,9 +1,9 @@
 
 ========== CONFIGURATION ==========
-Model ID: dqn_seed0_steps250000
-Model path: results\dqn_seed0_steps250000\dqn.zip
+Model ID: id22_dqn_seed0_steps250000
+Model path: backlog of results\id22_dqn_seed0_steps250000\dqn.zip
 Sparring model ID: sparring_dqn
-Sparring model path: results\dqn_seed0_steps250000\sparring_dqn.zip
+Sparring model path: backlog of results\id22_dqn_seed0_steps250000\sparring_dqn.zip
 Turn Limit: 250
 
 ---------- DQN parameters ----------
@@ -72,6 +72,10 @@ Games: 100
 Wins: 44
 Draws: 2
 Losses: 54
+
+---------- Kills statistics ----------
+head collision kills: 3
+body collision kills: 2
 
 ---------- Average ----------
 Average turns: 80.41
