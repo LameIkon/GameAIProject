@@ -73,20 +73,29 @@ def from_battlesnake(state):
     return game
 
 def advance(game, action, step, sparring_partner):
-    old_length = game.player_lengths()[0]
-    old_snakes_alive = game.players_alive()
+    """ Old State before advancing """
 
-    actions = [] # All snakes actions
+    # Snakes data
+    snakes = game.players_at_turn()
 
+    # Snakes head position
+    old_snakes_head_position = {}
+    for i in snakes:
+        old_snakes_head_position[i] = game.player_pos(i)[0] # Get snakes head position
+
+    old_length = game.player_lengths()[0] # Our snake
+    #old_snakes_alive = game.players_alive() # Amount of snakes currently alive
+
+
+    # Retrieve snake data in preparation to advance game
     step_count = step
     threshold_steps = 100000 # How long we will train with rule based agents. Remember to update in dqn.train also
     opponent_switching = False # We are only training with rule based at the moment
 
-    for i in game.players_at_turn(): # Snakes that will do a turn.
+    actions = []  # All snakes actions
+    for i in snakes: # Snakes that will do a turn.
         if i == 0: # primary snake
             actions.append(int(action)) # add primary snake
-
-
 
         elif not opponent_switching or threshold_steps >= step_count: # RB opponents
             opponent_state = json.loads(hisss.to_battlesnake_json(game, player=i))
@@ -98,14 +107,67 @@ def advance(game, action, step, sparring_partner):
             opponent_action = dqn_choose_move(opponent_state, model)
             actions.append(int(MOVES_TO_ACTION[opponent_action]))  # add opponent
 
-    game_state = game.get_state()
-    old_player_head_x, old_player_head_y = game_state.snake_pos[0][0]
 
-    # Advance snakes states
-    some_data = game.step(tuple(actions))
-    is_dead = 0 not in game.players_alive()
-    #_, is_dead, _ = game.step(tuple(actions))
+    # Predict next head positions
+    next_snakes_head_position = {}
+    for i, snake_id in enumerate(snakes):
+        action = actions[i]
 
+        old_x, old_y = old_snakes_head_position[snake_id]
+        move_x, move_y = DELTAS[action]
+
+        new_x = old_x + move_x
+        new_y = old_y + move_y
+
+        next_snakes_head_position[snake_id] = (new_x, new_y)
+
+    """ Advance game """
+    game.step(tuple(actions)) # Game has now advanced
+
+    # Who survived and died?
+    alive_after = game.players_alive() # All snakes still alive
+    is_dead = 0 not in alive_after # Our snake
+
+    # Check head to head collisions
+    head_collisions_survived = 0
+    if not is_dead:
+        for snake_id in snakes:
+            if snake_id == 0: # Skip own snake
+                continue
+
+            # Check if opponents moved towards the same tile as our snake
+            same_destination = (next_snakes_head_position[snake_id] == next_snakes_head_position[0])
+
+            # Who won?
+            opponent_killed = snake_id not in alive_after
+            we_survived = not is_dead
+
+            if same_destination and opponent_killed and we_survived:
+                head_collisions_survived += 1 # if we collide with multiple snakes at the same time
+
+
+    # What happened? Which conditions were met?
+    game_over = game.is_terminal()
+    won = game_over and game.num_players_alive() == 1 and 0 in game.players_alive()
+    ate_apple = int(not is_dead and game.player_lengths()[0] > old_length)
+
+
+    reward = (
+        training_config.REWARDS["death"] if is_dead
+        else training_config.REWARDS["win"] if won
+        else training_config.REWARDS["apple"] if ate_apple
+        else training_config.REWARDS["step"]
+    )
+
+    # combine rewards with some constant factors
+    reward += head_collisions_survived * training_config.REWARDS["head_to_head_win"]
+
+
+    return reward, is_dead or game_over, ate_apple
+
+
+def not_used():
+    game = None
     # Opponents length
     length_reward = 0.4 # We consider ourselves the biggest to begin with
     for i, opponent_length in enumerate(game.player_lengths()):
@@ -117,35 +179,10 @@ def advance(game, action, step, sparring_partner):
             length_reward -= 0.1
             break
 
-    # Check if player is touching walls
-
-    # Player snake position
-    #snake_body_position = []
-    board_size = np.zeros((12, 12), dtype=np.float32)
-    for row, col in game_state.snake_pos[0]:
-        #snake_body_position.append((row, col))
-        board_size[row, col] = 1 # these spots are occupied by our snake
-
-
-    # Board setup
-    top_side = board_size[0, :]
-    bottom_side = board_size[-1, :]
-    left_side = board_size[:, 0]
-    right_side = board_size[:, -1]
-
-    #print(f"top: {np.sum(top_side)}, bot: {np.sum(bottom_side)}, left: {np.sum(left_side)}, right: {np.sum(right_side)}")
-
-    total_count = np.sum(top_side) + np.sum(bottom_side) + np.sum(left_side) + np.sum(right_side)
-
-    wall_touching_reward = 0
-    if total_count >= 3:
-        #print(f"{total_count} of our body touches a wall at step number {step_count}!")
-
-        # Check if some percentage of body is touching wall and only count if snake is larger than 5
-        wall_touching_threshold = total_count / game.player_lengths()[0]
-        if wall_touching_threshold >= 0.2 and game.player_lengths()[0] >= 5:
-            wall_touching_reward = -0.01
-
+    # Food logic
+    game_state = None
+    old_player_head_x = None
+    old_player_head_y = None
 
     food_positions = game_state.food_pos
 
@@ -177,35 +214,39 @@ def advance(game, action, step, sparring_partner):
         #food_distance_reward = 0
 
 
+    # Board setup
+    # Check if player is touching walls
 
-    game_over = game.is_terminal()
-    won = game_over and game.num_players_alive() == 1 and 0 in game.players_alive()
+    # Player snake position
+    #snake_body_position = []
+    board_size = np.zeros((12, 12), dtype=np.float32)
+    for row, col in game_state.snake_pos[0]:
+        #snake_body_position.append((row, col))
+        board_size[row, col] = 1 # these spots are occupied by our snake
 
-    ate_apple = int(not is_dead and game.player_lengths()[0] > old_length)
-    opponent_killed = int(not is_dead and game.players_alive() < old_snakes_alive)
+
+    top_side = board_size[0, :]
+    bottom_side = board_size[-1, :]
+    left_side = board_size[:, 0]
+    right_side = board_size[:, -1]
+
+    #print(f"top: {np.sum(top_side)}, bot: {np.sum(bottom_side)}, left: {np.sum(left_side)}, right: {np.sum(right_side)}")
+
+    total_count = np.sum(top_side) + np.sum(bottom_side) + np.sum(left_side) + np.sum(right_side)
+
+    wall_touching_reward = 0
+    if total_count >= 3:
+        #print(f"{total_count} of our body touches a wall at step number {step_count}!")
+
+        # Check if some percentage of body is touching wall and only count if snake is larger than 5
+        wall_touching_threshold = total_count / game.player_lengths()[0]
+        if wall_touching_threshold >= 0.2 and game.player_lengths()[0] >= 5:
+            wall_touching_reward = -0.01
 
 
-    reward = (
-        training_config.REWARDS["death"] if is_dead
-        else training_config.REWARDS["win"] if won
-        else training_config.REWARDS["apple"] if ate_apple
-        else training_config.REWARDS["step"]
-    )
 
-    # combine rewards with some constant factors
-    #if not won:
-        #reward = reward #+ food_distance_reward #+ length_reward #+ wall_touching_reward
+    return None
 
-    """
-    Possible points to track:
-    if some percentage of body touches wall -points    
-    Opponents dying + points
-    largest body + points. if smaller - points
-    
-    
-    """
-
-    return reward, is_dead or game_over, ate_apple
 
 
 def rollout_moves(game):

@@ -15,7 +15,10 @@ REWARDS = {
     "death": -1,
     "win": 0.0,
     "apple": 1.0,
-    "step": -0.01
+    "step": -0.01,
+
+    # Additional Rewarding factor
+    "head_to_head_win": 0.1,
 }
 
 # DQN parameters
