@@ -18,9 +18,12 @@ REWARDS = {
     "step": -0.01,
 
     # Additional Rewarding factor
-    "head_collision_kill": 0.1,
+    "head_collision_kill": 0.5,
     "body_collision_kill": 0.1,
 }
+
+# just if opponents die
+
 
 # DQN parameters
 OPTIONS = dict(
