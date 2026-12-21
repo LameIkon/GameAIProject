@@ -69,7 +69,14 @@ def evaluate_model(model_path, sparring_path=None, nr_runs=training_config.EVALU
 
         with closing(new_game(seed)) as game:
             for turn in range(training_config.EVALUATION_TURN_LIMIT + 1):
-                state = board(game)
+
+                if training_config.BLACKOUT_MODE:
+                    view_radius = training_config.BLACKOUT_VIEW_RADIUS
+                else:
+                    view_radius = None
+
+
+                state = board(game, view_radius)
 
                 if not state["board"]["snakes"]:
                     break
@@ -172,6 +179,8 @@ def evaluate_model(model_path, sparring_path=None, nr_runs=training_config.EVALU
     summary.append("\n---------- HISSS configurations ----------")
     for setting_name, setting_value in training_config.BATTLESNAKE_CONFIG.items():
         summary.append(f"{setting_name}: {setting_value}")
+    summary.append(f"Blackout_mode: {training_config.BLACKOUT_MODE}")
+    summary.append(f"Blackout_view_radius: {training_config.BLACKOUT_VIEW_RADIUS}")
 
     summary.append("\n---------- DQN parameters ----------")
     for option_name, option_value in training_config.OPTIONS.items():

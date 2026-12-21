@@ -1,44 +1,24 @@
 import numpy as np
-from fontTools.designspaceLib.types import clamp
+from board_calculations import get_directional_space, find_food_path, predict_all_opponents
 
 DELTAS = ((0, 1), (1, 0), (0, -1), (-1, 0))
 
-
 def prepare_observation(state):
-    this_board, own_snake = state["board"], state["you"]
+    features = get_observation_features(state)
+    return np.array(list(features.values()), dtype=np.float32)
 
-    """
-    Board representation: 5 channels x 11 x 11 = 605 values (11 is the board size)
-    """
-    board_representation = get_board_representation(this_board, own_snake).flatten()
+def get_observation_features(state, previous_isolated_space=None):
+    this_board = state["board"]
+    board_size = this_board["width"] * this_board["height"]
 
-    ## List for opponent snakes
-    opponents = []
-
-    ## For collecting opponent snake info/data
-    for snake in this_board["snakes"]:
-        if snake["id"] == own_snake["id"]:
-            continue
-
-        opponents.append({
-            "id": snake["id"],
-            "head": (snake["head"]["x"], snake["head"]["y"]),
-            "body": [(part["x"], part["y"]) for part in snake["body"]],
-            "length": snake["length"],
-        })
-
-    ## Makes returning opponents snake length possible (Must be within -1.0 & 1.0) (3 values)
-    opponents_length = tuple(min(snake["length"] / 100, 1) for snake in opponents)
-    opponents_length = (opponents_length + (0, 0, 0))[:3]
-
-
-    ## Own snake length (1 value)
-    our_snake_length = min(own_snake["length"] / 100, 1)
-
-
+    # Our snake Data
+    own_snake = state["you"]
     own_head_x, own_head_y = own_snake["head"]["x"], own_snake["head"]["y"]
     body = [(p["x"], p["y"]) for p in own_snake["body"]]
     blocked = body if len(body) < own_snake["length"] else body[:-1]
+    own_tail_x, own_tail_y = body[-1]
+
+    # Own movement safety
     own_moves_safe = [
         0 <= own_head_x + dx < this_board["width"]
         and 0 <= own_head_y + dy < this_board["height"]
@@ -46,29 +26,41 @@ def prepare_observation(state):
         not in blocked
         for dx, dy in DELTAS]
 
-
     # Closest food
     food = min(this_board["food"], key=lambda p: (abs(p["x"] - own_head_x) + abs(p["y"] - own_head_y), p["x"], p["y"]),
                default=own_snake["head"])
 
-    # food Count
-    food_count = clamp(len(this_board["food"]) / 10, 0, 1)
+    # A* food path
+    food_direction, raw_food_path_distance = find_food_path(this_board, own_snake)
 
-    # Check if opponent body is blocking own snakes head
-    opponents_blocking = [False, False, False, False]
-    for body_part in own_snake["body"]:
-        if own_snake["head"]["y"] == body_part["y"]:
-            if own_snake["head"]["x"] + 1 == body_part["x"]:
-                opponents_blocking[1] = True
-            if own_snake["head"]["x"] - 1 == body_part["x"]:
-                opponents_blocking[3] = True
-        if own_snake["head"]["x"] == body_part["x"]:
-            if own_snake["head"]["y"] + 1 == body_part["y"]:
-                opponents_blocking[0] = True
-            if own_snake["head"]["y"] - 1 == body_part["y"]:
-                opponents_blocking[2] = True
+    if raw_food_path_distance is None:
+        food_path_distance = 0.0
+        food_reachable = 0.0
+        food_health_margin = -1.0
+    else:
+        food_path_distance = min(raw_food_path_distance / board_size, 1)
+        food_reachable = 1.0 / (1.0 + raw_food_path_distance)
 
-    # Wall distance (4 values)
+        # Check if we are within margin of reaching food before starving
+        food_health_margin = (own_snake["health"] - raw_food_path_distance) / 100
+
+    # accessible space direction relative to board size
+    directional_space = get_directional_space(this_board, own_snake)
+
+    # assess the ratio in which snakes body can fit in the accessible space
+    directional_space_ratio = []
+    for space in directional_space:
+        ratio = space * board_size / own_snake["length"]
+        ratio = min(ratio,1)
+        directional_space_ratio.append(ratio)
+
+    ## Own snake length
+    our_snake_length = own_snake["length"] / board_size
+
+    # Food urgency
+    food_urgency = 1 - (own_snake["health"] / 100)
+
+    # Wall distance
     wall_distances = [
         own_head_x / (this_board["width"] - 1),
         (this_board["width"] - 1 - own_head_x) / (this_board["width"] - 1),
@@ -76,83 +68,114 @@ def prepare_observation(state):
         (this_board["height"] - 1 - own_head_y) / (this_board["height"] - 1)
     ]
 
+    # Predict opponents moving direction
+    opponent_predictions = predict_all_opponents(this_board, own_snake)
+    opponent_threats = [None, None, None, None] # Indicate between negative, 0, positive. negative = we are larger, 0 = equal, positive = we are smaller
+    opponent_threat_presence = [0.0, 0.0, 0.0, 0.0] # sets to 1 if opponent can enter that space
 
-    additional_features = np.array([
+    for prediction in opponent_predictions.values():
 
-        # Own body blocking (4 values)
-        *own_moves_safe,
+        opponent_length = prediction["length"]
 
-        # Opponents blocking (4 values)
-        *opponents_blocking,
+        length_difference = (opponent_length - len(own_snake["body"])) / board_size
 
-        # nearest food direction (2 values)
-        (food["x"] - own_head_x) / (this_board["width"] - 1),
-        (food["y"] - own_head_y) / (this_board["height"] - 1),
+        for move in prediction["possible_moves"]:
+            dx = move[0] - own_head_x
+            dy = move[1] - own_head_y
 
-        # amount of food (1 value)
-        #food_count,
+            if (dx, dy) in DELTAS:
+                direction_index = DELTAS.index((dx, dy))
 
-        # Own health (1 value)
-        own_snake["health"] / 100,
+                opponent_threat_presence[direction_index] = 1.0 # Opponent head can enter that tile
+                current_threat = opponent_threats[direction_index] # Tile direction
 
-        # Opponent lengths (3 values)
-        #*opponents_length,
+                if current_threat is None:
+                    opponent_threats[direction_index] = length_difference
+                else: # reason current threat is none is for the max logic. Otherwise we cant compare with snakes smaller than us
+                    opponent_threats[direction_index] = max(
+                        opponent_threats[direction_index],
+                        length_difference
+                    )
 
-        # Our length (1 value)
-        #our_snake_length,
+    finalize_opponent_threats = []
 
-        # Distance to wall (4 values)
-        #*wall_distances
+    for threat in opponent_threats:
+        if threat is None:
+            finalize_opponent_threats.append(0.0)
+        else:
+            finalize_opponent_threats.append(threat)
+    opponent_threats = finalize_opponent_threats
 
-    ]).astype(np.float32)
-    #data_test = get_board_representation(this_board, own_snake)
-    #asddd = data_test[-1, :,:]
-    #asdad = np.split(data_test, [5])
-    #asdfkdfa = asdad[-1]
-    #print(f"data: {asddd}")
-    #return asddd.astype(np.float32).flatten()
-    #print(f"additional features: {additional_features}, food positions: {data_test[5]}")
-    #return  np.concatenate((board_representation, additional_features)).astype(np.float32)
-    #print(additional_features)
-    return  additional_features.astype(np.float32)
 
-def get_board_representation(this_board, own_snake):
-    width, height = this_board["width"], this_board["height"]
+    # REMEMBER new features must get added as last element. It acts like a queue. Iteration number says what iteration it got introduced
+    features = {
 
-    """
-    This function is designed to figure out which part of the board is occupied by something or not.
-    -   0 means the space is empty
-    -   1 means the space is occupied
-    """
+        # Iteration 1
+        "own_moves_safe_up": own_moves_safe[0],
+        "own_moves_safe_right": own_moves_safe[1],
+        "own_moves_safe_down": own_moves_safe[2],
+        "own_moves_safe_left": own_moves_safe[3],
 
-    # Board channels
-    blackout = None
-    board = np.zeros((5, height, width), dtype=np.float32) # Board of 6 arrays with a matrix shape based on height and width
+        "food_direction_x": (food["x"] - own_head_x) / (this_board["width"] - 1),
+        "food_direction_y": (food["y"] - own_head_y) / (this_board["height"] - 1),
 
-    np.compare
-    # Channel 0: Own Head
-    own_head_x, own_head_y = own_snake["head"]["x"], own_snake["head"]["y"]
-    board[0, own_head_y, own_head_x] = 1
+        "health": own_snake["health"] / 100,
 
-    # Channel 1: Own Body
-    for part in own_snake["body"]:
-        board[1, part["y"], part["x"]] = 1
+        #Iteration 5
+        "directional_space_up": directional_space[0],
+        "directional_space_right": directional_space[1],
+        "directional_space_down": directional_space[2],
+        "directional_space_left": directional_space[3],
 
-    # Channel 2 and 3: Enemy head and body
-    for snake in this_board["snakes"]:
-        if snake["id"] == own_snake["id"]:
-            continue
 
-        # Enemy head
-        enemy_head_x, enemy_head_y = snake["head"]["x"], snake["head"]["y"]
-        board[2, enemy_head_y, enemy_head_x] = 1
+        # Iteration 6
+        "own_snake_length": our_snake_length,
 
-        # Enemy body
-        for body in snake["body"]:
-            board[3, body["y"], body["x"]] = 1
+        # Iteration 8 - Only existed in this iteration
+        #"food_urgency": food_urgency,
 
-    # Channel 4: Food
-    for food in this_board["food"]:
-        board[4, food["y"], food["x"]] = 1
+        # Iteration 9
+        "wall_distance_left": wall_distances[0],
+        "wall_distance_right": wall_distances[1],
+        "wall_distance_down": wall_distances[2],
+        "wall_distance_up": wall_distances[3],
 
-    return board
+        # Iteration 10
+        "directional_space_ratio_up": directional_space_ratio[0],
+        "directional_space_ratio_right": directional_space_ratio[1],
+        "directional_space_ratio_down": directional_space_ratio[2],
+        "directional_space_ratio_left": directional_space_ratio[3],
+
+        # Iteration 11
+        "food_path_distance": food_path_distance,
+
+        # Iteration 12 - updated logic in iteration 14
+        "food_reachable": food_reachable,
+
+        # Iteration 13
+        "food_health_margin":food_health_margin,
+
+        # Iteration 16
+        #"own_tail_direction_x": (own_tail_x - own_head_x) / (this_board["width"] - 1),
+        #"own_tail_direction_y": (own_tail_y - own_head_y) / (this_board["height"] - 1),
+
+        # Iteration 18 - only existed in this iteration (code removed)
+        #"isolated_space": current_isolated_space,
+
+        # Iteration 20
+        "opponent_threat_up": opponent_threats[0] / 3,
+        "opponent_threat_right": opponent_threats[1] / 3,
+        "opponent_threat_down": opponent_threats[2] / 3,
+        "opponent_threat_left": opponent_threats[3] / 3,
+
+        # Iteration 21
+        "opponent_threat_presence_up": opponent_threat_presence[0],
+        "opponent_threat_presence_right": opponent_threat_presence[1],
+        "opponent_threat_presence_down": opponent_threat_presence[2],
+        "opponent_threat_presence_left": opponent_threat_presence[3],
+
+    }
+    return features
+
+def get_observation_size(state):
+    return len(get_observation_features(state))

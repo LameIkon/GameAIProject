@@ -18,13 +18,28 @@ from evaluation import evaluate_model
 import training_config
 
 # Remember to only have one observation active. We use this as a setting to switch between full view and black out mode
-from prep_observation import prepare_observation, get_observation_size
-#from blackout_prep_observation import prepare_observation
+
+# Decide which observation data we get depending on game mode
+if training_config.BLACKOUT_MODE:
+    from blackout_prep_observation import prepare_observation, get_observation_size
+else:
+    from prep_observation import prepare_observation, get_observation_size
+
+
+# Get board game
+def agent_board(game):
+    if training_config.BLACKOUT_MODE:
+        view_radius = training_config.BLACKOUT_VIEW_RADIUS
+    else:
+        view_radius = None
+
+    return board(game, view_radius=view_radius)
+
 
 
 # temporarily create a game to get the amount of observations
 initial_game = new_game(0)
-observation_number = get_observation_size(board(initial_game))
+observation_number = get_observation_size(agent_board(initial_game))
 initial_game.close()
 
 sparring_partner = None
@@ -47,7 +62,7 @@ class MultiEnv(gym.Env):
         # Only score and apples restart here; steps and history span all episodes.
         self.game = new_game(self.np_random.integers(2**31-1))
         self.score, self.apples = 0., 0
-        return prepare_observation(board(self.game)), {}
+        return prepare_observation(agent_board(self.game)), {}
 
     def step(self, action):
         """Apply one move and return (next observation, reward, terminated, truncated, info)."""
@@ -63,7 +78,7 @@ class MultiEnv(gym.Env):
             self.history.append((self.steps, self.score, self.apples, turns))
         # After death, seven zeros keep the expected shape; there is no next decision.
         # todo: update the shape (first parameter) to match whatever you return in prepare_observations
-        obs = np.zeros(observation_number, np.float32) if dead else prepare_observation(board(self.game))
+        obs = np.zeros(observation_number, np.float32) if dead else prepare_observation(agent_board(self.game))
         #print(f"obs: {obs}")
         return obs, reward, dead, capped, {}
 
@@ -140,7 +155,7 @@ def visualize(model, history, folder, seed):
     fig.savefig(folder/"training.png", dpi=130)
     plt.close(fig)
     def greedy(game):
-        action, _ = model.predict(prepare_observation(board(game)), deterministic=True)
+        action, _ = model.predict(prepare_observation(agent_board(game)), deterministic=True)
         return int(action)
     replay(greedy, seed+1000000, folder/"greedy.gif", "DQN: greedy replay")
 

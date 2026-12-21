@@ -34,10 +34,20 @@ def new_game(seed):
     return hisss.BattleSnakeGame(config)
 
 
-def board(game):
+def board(game, view_radius=None):
     """Use the same input schema in training and in an official /move request."""
     import hisss
-    return json.loads(hisss.to_battlesnake_json(game, player=0))
+
+    if view_radius is None:
+        return json.loads(hisss.to_battlesnake_json(game, player=0))
+
+    view_radius_before = game.cfg.view_radius
+
+    try:
+        game.cfg.view_radius = view_radius
+        return json.loads(hisss.to_battlesnake_json(game, player=0))
+    finally:
+        game.cfg.view_radius = view_radius_before
 
 
 def check_solo(state):

@@ -6,8 +6,12 @@ Then start a solo game in a second terminal using the CLI command in the README.
 """
 import argparse
 from stable_baselines3 import DQN
-from prep_observation import prepare_observation
-#from blackout_prep_observation import prepare_observation
+import training_config
+
+if training_config.BLACKOUT_MODE:
+    from blackout_prep_observation import prepare_observation
+else:
+    from prep_observation import prepare_observation
 
 
 def choose_move(state, model):

@@ -1,5 +1,5 @@
 # Training configuration
-TRAINING_STEPS = 250000
+TRAINING_STEPS = 2000
 TRAINING_SEED = 0
 
 # Evaluation configuration
@@ -8,7 +8,11 @@ EVALUATION_TURN_LIMIT = 3000
 EVALUATION_SEED_START = 0
 
 # Game configuration
-TURN_LIMIT = 250
+TURN_LIMIT = 250 # No idea what it does but it is used. Changing this value didn't seem to change anything in training
+
+# Blackout Mode
+BLACKOUT_MODE = True
+BLACKOUT_VIEW_RADIUS = 5
 
 # When to switch to DQN copy agent
 OPPONENT_SWITCHING = True
