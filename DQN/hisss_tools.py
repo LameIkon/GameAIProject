@@ -84,6 +84,7 @@ def advance(game, action, step, sparring_partner):
         old_snakes_head_position[i] = game.player_pos(i)[0] # Get snakes head position
 
     old_length = game.player_lengths()[0] # Our snake
+    old_own_body = set(game.player_pos(0)[1:]) # Our snake body part positions
     #old_snakes_alive = game.players_alive() # Amount of snakes currently alive
 
 
@@ -128,13 +129,15 @@ def advance(game, action, step, sparring_partner):
     alive_after = game.players_alive() # All snakes still alive
     is_dead = 0 not in alive_after # Our snake
 
-    # Check head to head collisions
-    head_collisions_survived = 0
+
+    head_collision_kills = 0
+    body_collision_kills = 0
     if not is_dead:
         for snake_id in snakes:
             if snake_id == 0: # Skip own snake
                 continue
 
+            """Check head to head collisions"""
             # Check if opponents moved towards the same tile as our snake
             same_destination = (next_snakes_head_position[snake_id] == next_snakes_head_position[0])
 
@@ -143,7 +146,14 @@ def advance(game, action, step, sparring_partner):
             we_survived = not is_dead
 
             if same_destination and opponent_killed and we_survived:
-                head_collisions_survived += 1 # if we collide with multiple snakes at the same time
+                head_collision_kills += 1 # if we collide with multiple snakes at the same time
+
+            """Check if opponent collided with our body"""
+            opponent_hit_body = (next_snakes_head_position[snake_id] in old_own_body)
+
+            if opponent_hit_body and snake_id not in alive_after:
+                body_collision_kills += 1
+
 
 
     # What happened? Which conditions were met?
@@ -160,10 +170,12 @@ def advance(game, action, step, sparring_partner):
     )
 
     # combine rewards with some constant factors
-    reward += head_collisions_survived * training_config.REWARDS["head_to_head_win"]
+    reward += (
+            (head_collision_kills * training_config.REWARDS["head_collision_kill"]) +
+            (body_collision_kills * training_config.REWARDS["body_collision_kill"]))
 
 
-    return reward, is_dead or game_over, ate_apple
+    return reward, is_dead or game_over, ate_apple, body_collision_kills, head_collision_kills
 
 
 def not_used():

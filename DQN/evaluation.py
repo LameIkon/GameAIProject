@@ -59,6 +59,8 @@ def evaluate_model(model_path, sparring_path=None, nr_runs=training_config.EVALU
         total = 0.0
         apples_eaten = 0
         turns = 0
+        head_to_head_wins = 0
+        body_collision_kills = 0
 
         outcome = "turn_limit"
         final_length = None
@@ -79,10 +81,13 @@ def evaluate_model(model_path, sparring_path=None, nr_runs=training_config.EVALU
 
                 seed_native(real_rng.integers(2**31 - 1))
 
-                reward, done, ate = advance(game, action,1, sparring_partner) # Step just indicate what sparring partner we compete against. High value = dqn
+                reward, done, ate, head_collision_kills, body_collision_kills = advance(game, action,1, sparring_partner) # Step just indicate what sparring partner we compete against. High value = dqn
 
                 total += reward
                 apples_eaten += int(ate)
+                head_to_head_wins += head_collision_kills
+                body_collision_kills += body_collision_kills
+
                 turns = game.turns_played
 
                 if game.is_terminal():
@@ -120,6 +125,8 @@ def evaluate_model(model_path, sparring_path=None, nr_runs=training_config.EVALU
             "final_length": final_length,
             "cause_of_death": cause_of_death,
             "elimination_turn": elimination_turn,
+            "head_collision_kills": head_collision_kills,
+            "body_collision_kills": body_collision_kills,
             "outcome": outcome,
         })
 
@@ -189,6 +196,12 @@ def evaluate_model(model_path, sparring_path=None, nr_runs=training_config.EVALU
     summary.append(f"Wins: {wins}")
     summary.append(f"Draws: {draws}")
     summary.append(f"Losses: {losses}")
+
+    summary.append("\n---------- Kills statistics ----------")
+    total_head_collision_kills = sum(result["head_collision_kills"] for result in results)
+    total_body_collision_kills = sum(result["body_collision_kills"] for result in results)
+    summary.append(f"head collision kills: {total_head_collision_kills}")
+    summary.append(f"body collision kills: {total_body_collision_kills}")
 
     summary.append("\n---------- Average ----------")
     summary.append(f"Average turns: {np.mean(turns):.2f}")

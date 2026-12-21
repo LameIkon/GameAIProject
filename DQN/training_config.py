@@ -18,7 +18,8 @@ REWARDS = {
     "step": -0.01,
 
     # Additional Rewarding factor
-    "head_to_head_win": 0.1,
+    "head_collision_kill": 0.1,
+    "body_collision_kill": 0.1,
 }
 
 # DQN parameters
