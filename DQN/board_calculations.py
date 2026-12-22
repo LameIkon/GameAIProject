@@ -48,7 +48,7 @@ def calculate_accessible_space(board, own_snake, next_head):
 
             # we have now visited this space and can mark it as available
             visited_spaces.add((next_x, next_y))
-            queue.append((next_x, next_y)) # add this space to queue to check its neighbors
+            queue.append((next_x, next_y)) # add this space to queue to check its neighbo
 
     return accessible_space
 

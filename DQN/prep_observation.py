@@ -1,4 +1,5 @@
 import numpy as np
+import training_config
 from board_calculations import get_directional_space, find_food_path, predict_all_opponents
 
 DELTAS = ((0, 1), (1, 0), (0, -1), (-1, 0))
@@ -107,7 +108,23 @@ def get_observation_features(state, previous_isolated_space=None):
     opponent_threats = finalize_opponent_threats
 
 
-    # REMEMBER new features must get added as last element. It acts like a queue. Iteration number says what iteration it got introduced
+    total_opponents = training_config.BATTLESNAKE_CONFIG.get("num_players") -1
+    alive_opponents = 0
+
+    for snake in this_board["snakes"]:
+        if snake["id"] == own_snake["id"]:
+            continue
+        alive_opponents += 1
+
+    # Normalize value
+    opponents_alive_ratio = alive_opponents / total_opponents
+
+
+
+
+
+
+    # REMEMBER new features must get added as last element. It acts like a queue for evaluation. Iteration number says what iteration it got introduced
     features = {
 
         # Iteration 1
@@ -173,6 +190,9 @@ def get_observation_features(state, previous_isolated_space=None):
         "opponent_threat_presence_right": opponent_threat_presence[1],
         "opponent_threat_presence_down": opponent_threat_presence[2],
         "opponent_threat_presence_left": opponent_threat_presence[3],
+
+        # Iteration 26
+        #"opponents_alive": opponents_alive_ratio,
 
     }
     return features

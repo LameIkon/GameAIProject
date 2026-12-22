@@ -14,6 +14,8 @@ else:
     from prep_observation import prepare_observation
 
 
+
+
 def choose_move(state, model):
     """Choose one move for the current board. Return a Battlesnake direction string.
 

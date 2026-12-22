@@ -40,7 +40,14 @@ def board(game, view_radius=None):
 
     if view_radius is None:
         return json.loads(hisss.to_battlesnake_json(game, player=0))
+    else:
+        view_radius_before = game.cfg.view_radius
+        game.cfg.view_radius = view_radius
+        state = hisss.to_battlesnake_json(game, player=0)
+        game.cfg.view_radius = view_radius_before
+        return state
 
+    """
     view_radius_before = game.cfg.view_radius
 
     try:
@@ -48,6 +55,9 @@ def board(game, view_radius=None):
         return json.loads(hisss.to_battlesnake_json(game, player=0))
     finally:
         game.cfg.view_radius = view_radius_before
+
+    """
+
 
 
 def check_solo(state):

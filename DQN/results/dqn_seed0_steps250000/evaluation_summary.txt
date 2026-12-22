@@ -13,6 +13,8 @@ num_players: 4
 min_food: 1
 food_spawn_chance: 0
 all_actions_legal: True
+Blackout_mode: False
+Blackout_view_radius: 5
 
 ---------- DQN parameters ----------
 device: cpu
@@ -29,7 +31,7 @@ policy_kwargs: {'net_arch': [32, 32]}
 ---------- Training configurations ----------
 Training Steps: 250000
 Training Seed: 0
-opponent_switching: True
+opponent_switching: False
 Threshold_save_agent: 10000
 Threshold_save_increment: 5000
 
@@ -39,7 +41,7 @@ Evaluation seed start: 0
 Evaluation turn limit: 3000
 
 ---------- observation features ----------
-Observation feature count: 31
+Observation feature count: 32
 0: own_moves_safe_up
 1: own_moves_safe_right
 2: own_moves_safe_down
@@ -71,6 +73,7 @@ Observation feature count: 31
 28: opponent_threat_presence_right
 29: opponent_threat_presence_down
 30: opponent_threat_presence_left
+31: opponents_alive
 
 ---------- Reward values ----------
 death: -1
@@ -82,27 +85,29 @@ body_collision_kill: 0.1
 
 ========== EVALUATION SUMMARY ==========
 Games: 100
-Wins: 34
-Draws: 15
-Losses: 51
+Wins: 40
+Draws: 2
+Losses: 58
 
 ---------- Kills statistics ----------
-head collision kills: 1
-body collision kills: 8
+head collision kills: 4
+body collision kills: 0
 
 ---------- Average ----------
-Average turns: 73.77
-Average apples: 3.10
-Average length: 6.32
-Average reward: -5.88
+Average turns: 92.80
+Average apples: 3.06
+Average length: 6.13
+Average reward: -2.63
 
 ---------- Median ----------
-Median turns: 61.00
+Median turns: 93.00
 Median apples: 2.00
-Median length: 6.00
-Median reward: 1.06
+Median length: 5.00
+Median reward: 1.07
 
 ---------- Causes of death ----------
-head-collision: 58 (58.0%)
-snake-collision: 7 (7.0%)
-out-of-health: 1 (1.0%)
+head-collision: 26 (26.0%)
+snake-collision: 18 (18.0%)
+out-of-health: 13 (13.0%)
+snake-self-collision: 2 (2.0%)
+wall-collision: 1 (1.0%)

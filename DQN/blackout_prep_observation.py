@@ -174,6 +174,9 @@ def get_observation_features(state, previous_isolated_space=None):
         "opponent_threat_presence_down": opponent_threat_presence[2],
         "opponent_threat_presence_left": opponent_threat_presence[3],
 
+        # Iteration 26
+
+
     }
     return features
 

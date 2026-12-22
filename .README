@@ -31,6 +31,14 @@ python evaluation.py --model "results/dqn_seed0_steps250000/dqn.zip"
 python evaluation.py --model "backlog of results/id8_dqn_seed0_steps250000/dqn.zip"
 It will run some games and see how it went and summarize it
 
+
+
+
+
+Outdated comments below:
+
+
+
 Blackout mode / full view mode
 from prep_observation import prepare_observation
 from blackout_prep_observation import prepare_observation
