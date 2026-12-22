@@ -120,8 +120,8 @@ def find_food_path(board, own_snake):
         # Check if reached food goal
         if position in food_positions:
             if not path:
-                return None, 0
-            return path[0], cost
+                return None, 0, position
+            return path[0], cost, position
 
         x, y = position
 
@@ -169,7 +169,7 @@ def find_food_path(board, own_snake):
 
             heapq.heappush(queue, (new_cost + heuristic, new_cost, counter, next_position, new_path))
 
-    return  None, None
+    return  None, None, None
 
 def predict_opponent_moves(opponent, board):
     width, height = board["width"], board["height"]

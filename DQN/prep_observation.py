@@ -28,11 +28,10 @@ def get_observation_features(state, previous_isolated_space=None):
         for dx, dy in DELTAS]
 
     # Closest food
-    food = min(this_board["food"], key=lambda p: (abs(p["x"] - own_head_x) + abs(p["y"] - own_head_y), p["x"], p["y"]),
-               default=own_snake["head"])
+    #food = min(this_board["food"], key=lambda p: (abs(p["x"] - own_head_x) + abs(p["y"] - own_head_y), p["x"], p["y"]), default=own_snake["head"])
 
     # A* food path
-    food_direction, raw_food_path_distance = find_food_path(this_board, own_snake)
+    food_direction, raw_food_path_distance, target_food = find_food_path(this_board, own_snake)
 
     if raw_food_path_distance is None:
         food_path_distance = 0.0
@@ -44,6 +43,13 @@ def get_observation_features(state, previous_isolated_space=None):
 
         # Check if we are within margin of reaching food before starving
         food_health_margin = (own_snake["health"] - raw_food_path_distance) / 100
+
+    if target_food is None:
+        food_x = own_head_x
+        food_y = own_head_y
+    else:
+        food_x, food_y = target_food
+
 
     # accessible space direction relative to board size
     directional_space = get_directional_space(this_board, own_snake)
@@ -133,8 +139,8 @@ def get_observation_features(state, previous_isolated_space=None):
         "own_moves_safe_down": own_moves_safe[2],
         "own_moves_safe_left": own_moves_safe[3],
 
-        "food_direction_x": (food["x"] - own_head_x) / (this_board["width"] - 1),
-        "food_direction_y": (food["y"] - own_head_y) / (this_board["height"] - 1),
+        "food_direction_x": (food_x - own_head_x) / (this_board["width"] - 1),
+        "food_direction_y": (food_y - own_head_y) / (this_board["height"] - 1),
 
         "health": own_snake["health"] / 100,
 
@@ -192,7 +198,7 @@ def get_observation_features(state, previous_isolated_space=None):
         "opponent_threat_presence_left": opponent_threat_presence[3],
 
         # Iteration 26
-        #"opponents_alive": opponents_alive_ratio,
+        "opponents_alive": opponents_alive_ratio,
 
     }
     return features
