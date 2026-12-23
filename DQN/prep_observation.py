@@ -141,9 +141,9 @@ def get_observation_features(state, previous_isolated_space=None):
         "own_moves_safe_down": own_moves_safe[2],
         "own_moves_safe_left": own_moves_safe[3],
 
-        # Removed in iteration 30
-        #"food_direction_x": (food_x - own_head_x) / (this_board["width"] - 1),
-        #"food_direction_y": (food_y - own_head_y) / (this_board["height"] - 1),
+        # Removed in iteration 30 - added again in iteration 31
+        "food_direction_x": (food_x - own_head_x) / (this_board["width"] - 1),
+        "food_direction_y": (food_y - own_head_y) / (this_board["height"] - 1),
 
         "health": own_snake["health"] / 100,
 
