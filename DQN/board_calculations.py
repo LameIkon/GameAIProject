@@ -96,9 +96,12 @@ def find_food_path(board, own_snake):
             continue
 
         if distance < best_distance:
-            best_distance = distance
+            best_direction = direction
             best_distance = distance
             best_food = food
+
+    if best_food is None:
+        return None, None, None
 
     return best_direction, best_distance, best_food
 

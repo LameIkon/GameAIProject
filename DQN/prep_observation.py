@@ -34,7 +34,7 @@ def get_observation_features(state, previous_isolated_space=None):
     food_direction, raw_food_path_distance, target_food = find_food_path(this_board, own_snake)
 
     if raw_food_path_distance is None:
-        food_path_distance = 0.0
+        food_path_distance = 1.0
         food_reachable = 0.0
         food_health_margin = -1.0
     else:
