@@ -8,7 +8,9 @@ def calculate_accessible_space(board, own_snake, next_head):
     width, height = board["width"], board["height"]
 
     #Occupied spaces
-    blocked_spaces = get_blocked_spaces(board, own_snake, next_head)
+    own_blocked, opponent_blocked = get_blocked_spaces(board, own_snake, next_head)
+
+    blocked_spaces = own_blocked | opponent_blocked
 
     # The proposed head position needs to be in an available space
     if next_head in blocked_spaces:
@@ -78,32 +80,38 @@ def get_directional_space(board, own_snake):
     return space_values
 
 def find_food_path(board, own_snake):
+    food_positions = get_food_positions(board)
+
+    if not food_positions:
+        return None, None, None
+
+    best_direction = None
+    best_distance = float("inf")
+    best_food = None
+
+    for food in food_positions:
+        direction, distance = path_finding_algorithm(board, own_snake, food)
+
+        if distance is None:
+            continue
+
+        if distance < best_distance:
+            best_distance = distance
+            best_distance = distance
+            best_food = food
+
+    return best_direction, best_distance, best_food
+
+def path_finding_algorithm(board, own_snake, target):
     head = (own_snake["head"]["x"], own_snake["head"]["y"])
     width, height = board["width"], board["height"]
 
-    # Food Positions
-    food_positions = set()
+    # Get blocked spaces
+    own_blocked, opponent_blocked = get_blocked_spaces(board, own_snake, target)
+    blocked_spaces = own_blocked | opponent_blocked
 
-    for food in board["food"]:
-        food_positions.add((food["x"], food["y"]))
-
-    #Occupied spaces
-    blocked_spaces = set()
-
-    for snake in board["snakes"]:
-        if snake["id"] == own_snake["id"]:
-            continue
-
-        for part in snake["body"]:
-            blocked_spaces.add((part["x"], part["y"]))
-
-    # Own body
-    own_body = set()
-
-    for part in own_snake["body"]:
-        own_body.add((part["x"], part["y"]))
-
-    tail = (own_snake["body"][-1]["x"], own_snake["body"][-1]["y"])
+    # Start position is considered
+    blocked_spaces.discard(head)
 
     # A* search
     queue = []
@@ -111,20 +119,24 @@ def find_food_path(board, own_snake):
 
     # estimated total cost, actual cost so far, counter, current position, path taken to reach position
     # in short: total cost, actual cost, counter/identifier, position, path
-    heapq.heappush(queue, (0, 0, counter, head, []))
-    visited_spaces = {head}
+    heapq.heappush(queue, (0, 0, counter, head, None))
+    g_score = {head: 0}
 
     while queue:
-        _, cost, _, position, path = heapq.heappop(queue)
+        _, cost, _, position, direction = heapq.heappop(queue)
 
-        # Check if reached food goal
-        if position in food_positions:
-            if not path:
-                return None, 0, position
-            return path[0], cost, position
+        # Ignore outdated entries
+        if cost != g_score.get(position):
+            continue
+
+        # Check if reached goal
+        if position == target:
+            return direction, cost
+
 
         x, y = position
 
+        # Check each direction
         for i, (delta_x, delta_y) in enumerate(DELTAS):
             next_position = (x + delta_x, y + delta_y)
             next_x, next_y = next_position
@@ -133,43 +145,29 @@ def find_food_path(board, own_snake):
             if next_x < 0 or next_x >= width or next_y < 0 or next_y >= height:
                 continue
 
-            # Check if we eat food
-            will_grow = next_position in food_positions
-
-            # Check for collisions
+            # Check obstacles
             if next_position in blocked_spaces:
                 continue
-            if will_grow:
-                if next_position in own_body:
-                    continue
-            else:
-                if next_position in own_body and next_position != tail:
-                    continue
 
-            if next_position in visited_spaces:
-                continue
-
-            visited_spaces.add(next_position)
-
-            new_path = path + [i]
             new_cost = cost + 1
 
-            # Find the Manhattan distance to the nearest food
-            nearest_food_distance = 1000.0
+            # Update if this is a shorter path
+            if new_cost >= g_score.get(next_position, float("inf")):
+                continue
 
-            for food_x, food_y in food_positions:
-                distance = abs(next_x - food_x) + abs(next_y - food_y)
+            g_score[next_position] = new_cost
 
-                if distance < nearest_food_distance:
-                    nearest_food_distance = distance
+            if direction is None: # First move from the starting position
+                new_direction = i
+            else: # Keep the direction of the first move
+                new_direction = direction
 
-            heuristic = nearest_food_distance
-
+            heuristic = abs(next_x - target[0]) + abs(next_y - target[1])
             counter += 1
 
-            heapq.heappush(queue, (new_cost + heuristic, new_cost, counter, next_position, new_path))
+            heapq.heappush(queue, (new_cost + heuristic, new_cost, counter, next_position, new_direction))
 
-    return  None, None, None
+    return None, None
 
 def predict_opponent_moves(opponent, board):
     width, height = board["width"], board["height"]
@@ -187,7 +185,8 @@ def predict_opponent_moves(opponent, board):
             continue
 
         # Skip blocked positions
-        blocked_spaces = get_blocked_spaces(board, opponent, (next_x, next_y))
+        own_blocked, opponent_blocked = get_blocked_spaces(board, opponent, (next_x, next_y))
+        blocked_spaces = own_blocked | opponent_blocked
 
         if (next_x, next_y) in blocked_spaces:
             continue
@@ -213,27 +212,33 @@ def predict_all_opponents(board, own_snake):
 
     return opponent_predictions
 
-def get_blocked_spaces(board, snake=None, next_head=None):
-    blocked_spaces = set()
-
+def get_blocked_spaces(board, selected_snake, next_head_destination):
     # Food Positions
-    food_positions = set()
-    for food in board["food"]:
-        food_positions.add((food["x"], food["y"]))
+    food_positions = get_food_positions(board)
 
-    will_grow = False
-    if next_head is not None:
-        will_grow = next_head in food_positions
+    own_blocked = set()
+    opponent_blocked = set()
 
+    will_grow = will_snake_grow(next_head_destination, food_positions)
 
-    for found_snake in board["snakes"]:
-        for part in found_snake["body"]:
-            blocked_spaces.add((part["x"], part["y"]))
+    for snake in board["snakes"]:
+        for part in snake["body"]:
+            position = (part["x"], part["y"])
 
-        # Exclude tail if predicted won't grow
-        if snake is not None and found_snake["id"] == snake["id"]:
-            if not will_grow:
-                tail = found_snake["body"][-1]
-                blocked_spaces.discard((tail["x"], tail["y"]))
+            if snake["id"] == selected_snake["id"]:
+                own_blocked.add(position)
+            else:
+                opponent_blocked.add(position)
 
-    return blocked_spaces
+        # Exclude own tail if it will move
+        if snake["id"] == selected_snake["id"] and not will_grow:
+            tail = snake["body"][-1]
+            own_blocked.discard((tail["x"], tail["y"]))
+
+    return own_blocked, opponent_blocked
+
+def get_food_positions(board):
+    return {(food["x"], food["y"]) for food in board["food"]}
+
+def will_snake_grow(next_head, food_positions):
+    return next_head in food_positions

@@ -1,7 +1,7 @@
 # Training configuration
 from sympy import false
 
-TRAINING_STEPS = 250000
+TRAINING_STEPS = 2000
 TRAINING_SEED = 0
 
 # Evaluation configuration
