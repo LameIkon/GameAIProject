@@ -109,13 +109,6 @@ def path_finding_algorithm(board, own_snake, target):
     head = (own_snake["head"]["x"], own_snake["head"]["y"])
     width, height = board["width"], board["height"]
 
-    # Get blocked spaces
-    own_blocked, opponent_blocked = get_blocked_spaces(board, own_snake, target)
-    blocked_spaces = own_blocked | opponent_blocked
-
-    # Start position is considered
-    blocked_spaces.discard(head)
-
     # A* search
     queue = []
     counter = 0
@@ -147,6 +140,10 @@ def path_finding_algorithm(board, own_snake, target):
             # Skip positions if outside grid
             if next_x < 0 or next_x >= width or next_y < 0 or next_y >= height:
                 continue
+
+            # Get blocked spaces for this predicted direction
+            own_blocked, opponent_blocked = get_blocked_spaces(board, own_snake, next_position)
+            blocked_spaces = own_blocked | opponent_blocked
 
             # Check obstacles
             if next_position in blocked_spaces:
