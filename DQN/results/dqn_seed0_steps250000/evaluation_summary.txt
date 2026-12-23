@@ -9,12 +9,12 @@ Turn Limit: 250
 ---------- HISSS configurations ----------
 w: 11
 h: 11
-num_players: 1
+num_players: 4
 min_food: 1
 food_spawn_chance: 0
 all_actions_legal: True
-Blackout_mode: False
-Blackout_view_radius: 5
+Blackout_mode: True
+Blackout_view_radius: 1
 
 ---------- DQN parameters ----------
 device: cpu
@@ -36,12 +36,12 @@ Threshold_save_agent: 10000
 Threshold_save_increment: 5000
 
 ---------- Evaluation configurations ----------
-Number of games: 100
+Number of games: 1
 Evaluation seed start: 0
 Evaluation turn limit: 3000
 
 ---------- observation features ----------
-Observation feature count: 27
+Observation feature count: 36
 0: own_moves_safe_up
 1: own_moves_safe_right
 2: own_moves_safe_down
@@ -65,10 +65,19 @@ Observation feature count: 27
 20: food_path_distance
 21: food_reachable
 22: food_health_margin
-23: food_path_up
-24: food_path_right
-25: food_path_down
-26: food_path_left
+23: opponent_threat_up
+24: opponent_threat_right
+25: opponent_threat_down
+26: opponent_threat_left
+27: opponent_threat_presence_up
+28: opponent_threat_presence_right
+29: opponent_threat_presence_down
+30: opponent_threat_presence_left
+31: opponents_alive
+32: food_path_up
+33: food_path_right
+34: food_path_down
+35: food_path_left
 
 ---------- Reward values ----------
 death: -2
@@ -79,28 +88,26 @@ head_collision_kill: 0.5
 body_collision_kill: 0.1
 
 ========== EVALUATION SUMMARY ==========
-Games: 100
+Games: 1
 Wins: 0
-Draws: 100
-Losses: 0
+Draws: 0
+Losses: 1
 
 ---------- Kills statistics ----------
 head collision kills: 0
 body collision kills: 0
 
 ---------- Average ----------
-Average turns: 298.85
-Average apples: 28.38
-Average length: 31.38
-Average reward: 23.69
+Average turns: 37.00
+Average apples: 3.00
+Average length: 6.00
+Average reward: 0.67
 
 ---------- Median ----------
-Median turns: 284.00
-Median apples: 29.00
-Median length: 32.00
-Median reward: 24.25
+Median turns: 37.00
+Median apples: 3.00
+Median length: 6.00
+Median reward: 0.67
 
 ---------- Causes of death ----------
-wall-collision: 50 (50.0%)
-snake-self-collision: 48 (48.0%)
-out-of-health: 2 (2.0%)
+head-collision: 1 (100.0%)

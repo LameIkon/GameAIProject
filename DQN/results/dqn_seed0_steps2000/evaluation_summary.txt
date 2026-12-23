@@ -9,7 +9,7 @@ Turn Limit: 250
 ---------- HISSS configurations ----------
 w: 11
 h: 11
-num_players: 4
+num_players: 1
 min_food: 1
 food_spawn_chance: 0
 all_actions_legal: True
@@ -41,7 +41,7 @@ Evaluation seed start: 0
 Evaluation turn limit: 3000
 
 ---------- observation features ----------
-Observation feature count: 32
+Observation feature count: 27
 0: own_moves_safe_up
 1: own_moves_safe_right
 2: own_moves_safe_down
@@ -65,18 +65,13 @@ Observation feature count: 32
 20: food_path_distance
 21: food_reachable
 22: food_health_margin
-23: opponent_threat_up
-24: opponent_threat_right
-25: opponent_threat_down
-26: opponent_threat_left
-27: opponent_threat_presence_up
-28: opponent_threat_presence_right
-29: opponent_threat_presence_down
-30: opponent_threat_presence_left
-31: opponents_alive
+23: food_path_up
+24: food_path_right
+25: food_path_down
+26: food_path_left
 
 ---------- Reward values ----------
-death: -1
+death: -2
 win: 0.0
 apple: 1.0
 step: -0.01
@@ -86,26 +81,24 @@ body_collision_kill: 0.1
 ========== EVALUATION SUMMARY ==========
 Games: 100
 Wins: 0
-Draws: 3
-Losses: 97
+Draws: 100
+Losses: 0
 
 ---------- Kills statistics ----------
 head collision kills: 0
 body collision kills: 0
 
 ---------- Average ----------
-Average turns: 27.90
-Average apples: 0.13
-Average length: 3.13
-Average reward: -23.31
+Average turns: 11.48
+Average apples: 0.24
+Average length: 3.24
+Average reward: -1.86
 
 ---------- Median ----------
-Median turns: 10.00
+Median turns: 11.00
 Median apples: 0.00
 Median length: 3.00
-Median reward: -6.51
+Median reward: -2.06
 
 ---------- Causes of death ----------
-wall-collision: 95 (95.0%)
-snake-collision: 3 (3.0%)
-head-collision: 2 (2.0%)
+wall-collision: 100 (100.0%)

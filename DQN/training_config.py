@@ -3,16 +3,20 @@ TRAINING_STEPS = 250000
 TRAINING_SEED = 0
 
 # Evaluation configuration
-EVALUATION_GAMES = 100
+EVALUATION_GAMES = 1
 EVALUATION_TURN_LIMIT = 3000
 EVALUATION_SEED_START = 0
+
+# Replay
+REPLAY_ENABLED = True
+REPLAY_SEED = 104
 
 # Game configuration
 TURN_LIMIT = 250 # No idea what it does but it is used. Changing this value didn't seem to change anything in training
 
 # Blackout Mode
-BLACKOUT_MODE = False
-BLACKOUT_VIEW_RADIUS = 5
+BLACKOUT_MODE = True
+BLACKOUT_VIEW_RADIUS = 1
 
 # When to switch to DQN copy agent
 OPPONENT_SWITCHING = False
@@ -24,7 +28,7 @@ THRESHOLD_SAVE_INCREMENT = 5000  # subsequent threshold for getting a new agent
 BATTLESNAKE_CONFIG = {
     "w": 11,
     "h": 11,
-    "num_players": 1,
+    "num_players": 4,
     "min_food": 1,
     "food_spawn_chance": 0,
     "all_actions_legal": True,

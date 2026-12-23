@@ -189,19 +189,19 @@ def get_observation_features(state, previous_isolated_space=None):
         #"isolated_space": current_isolated_space,
 
         # Iteration 20
-        #"opponent_threat_up": opponent_threats[0] / 3,
-        #"opponent_threat_right": opponent_threats[1] / 3,
-        #"opponent_threat_down": opponent_threats[2] / 3,
-        #"opponent_threat_left": opponent_threats[3] / 3,
+        "opponent_threat_up": opponent_threats[0] / 3,
+        "opponent_threat_right": opponent_threats[1] / 3,
+        "opponent_threat_down": opponent_threats[2] / 3,
+        "opponent_threat_left": opponent_threats[3] / 3,
 
         # Iteration 21
-        #"opponent_threat_presence_up": opponent_threat_presence[0],
-        #"opponent_threat_presence_right": opponent_threat_presence[1],
-        #"opponent_threat_presence_down": opponent_threat_presence[2],
-        #"opponent_threat_presence_left": opponent_threat_presence[3],
+        "opponent_threat_presence_up": opponent_threat_presence[0],
+        "opponent_threat_presence_right": opponent_threat_presence[1],
+        "opponent_threat_presence_down": opponent_threat_presence[2],
+        "opponent_threat_presence_left": opponent_threat_presence[3],
 
         # Iteration 26
-        #"opponents_alive": opponents_alive_ratio,
+        "opponents_alive": opponents_alive_ratio,
 
         # Iteration 30
         "food_path_up": float(food_direction == 0),

@@ -1,15 +1,12 @@
 """Supplied board I/O, rendering and HTTP transport. No learner or search policy."""
-import pathlib
 from contextlib import closing
 import json
 import numpy as np
 
 from rbagent import move as rb_move
 from dqn_battlesnake import  choose_move as dqn_choose_move
-from stable_baselines3 import DQN
 import hisss
 import training_config
-from pathlib import Path
 
 
 
@@ -18,8 +15,6 @@ from pathlib import Path
 MOVES = ("up", "right", "down", "left")
 MOVES_TO_ACTION = {"up": 0, "right": 1, "down": 2, "left": 3}
 DELTAS = ((0, 1), (1, 0), (0, -1), (-1, 0))
-
-project_dir = Path(__file__).resolve().parent
 
 def seed_native(seed):
     from hisss.cpp.lib import CPP_LIB
@@ -38,26 +33,14 @@ def board(game, view_radius=None):
     """Use the same input schema in training and in an official /move request."""
     import hisss
 
-    if view_radius is None:
-        return json.loads(hisss.to_battlesnake_json(game, player=0))
-    else:
-        view_radius_before = game.cfg.view_radius
-        game.cfg.view_radius = view_radius
-        state = hisss.to_battlesnake_json(game, player=0)
-        game.cfg.view_radius = view_radius_before
-        return state
-
-    """
+    # Restrict only this observation. Opponents still use the original game config.
     view_radius_before = game.cfg.view_radius
-
     try:
-        game.cfg.view_radius = view_radius
+        if view_radius is not None:
+            game.cfg.view_radius = view_radius
         return json.loads(hisss.to_battlesnake_json(game, player=0))
     finally:
         game.cfg.view_radius = view_radius_before
-
-    """
-
 
 
 def check_solo(state):
@@ -296,8 +279,6 @@ def replay(policy, seed, gif, title):
     frames, apples, total = [], 0, 0.
     real_rng = np.random.default_rng(seed)
 
-    sparring_path =(project_dir/"results"/f"dqn_seed{training_config.TRAINING_SEED}_steps{training_config.TRAINING_STEPS}"/"sparring_dqn.zip")
-    sparring_partner = DQN.load(str(sparring_path), device="cpu")
     with closing(new_game(seed)) as game:
         for turn in range(training_config.EVALUATION_TURN_LIMIT + 1):
             state = board(game)
@@ -333,10 +314,10 @@ def replay(policy, seed, gif, title):
             action = policy(game)
             # Simulations may consume native random draws: give real play its own seed stream.
             seed_native(real_rng.integers(2**31-1))
-            reward, _, ate, _, _ = advance(game, action, 0, sparring_partner) # remember to change step count to display which agent in gif replay
+            reward, done, ate, _, _ = advance(game, action, 0, None)  # Rule-based opponents
             apples += ate
             total += reward
-            if game.is_terminal():
+            if done:
                 break
     gif.parent.mkdir(exist_ok=True, parents=True)
     frames[0].save(gif, save_all=True, append_images=frames[1:], duration=110, loop=0)

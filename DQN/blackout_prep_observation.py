@@ -1,4 +1,5 @@
 import numpy as np
+import training_config
 from board_calculations import get_directional_space, find_food_path, predict_all_opponents
 
 DELTAS = ((0, 1), (1, 0), (0, -1), (-1, 0))
@@ -6,6 +7,9 @@ DELTAS = ((0, 1), (1, 0), (0, -1), (-1, 0))
 def prepare_observation(state):
     features = get_observation_features(state)
     return np.array(list(features.values()), dtype=np.float32)
+
+def get_observation_size(state):
+    return len(get_observation_features(state))
 
 def get_observation_features(state, previous_isolated_space=None):
     this_board = state["board"]
@@ -27,14 +31,13 @@ def get_observation_features(state, previous_isolated_space=None):
         for dx, dy in DELTAS]
 
     # Closest food
-    food = min(this_board["food"], key=lambda p: (abs(p["x"] - own_head_x) + abs(p["y"] - own_head_y), p["x"], p["y"]),
-               default=own_snake["head"])
+    #food = min(this_board["food"], key=lambda p: (abs(p["x"] - own_head_x) + abs(p["y"] - own_head_y), p["x"], p["y"]), default=own_snake["head"])
 
     # A* food path
-    food_direction, raw_food_path_distance = find_food_path(this_board, own_snake)
+    food_direction, raw_food_path_distance, target_food = find_food_path(this_board, own_snake)
 
     if raw_food_path_distance is None:
-        food_path_distance = 0.0
+        food_path_distance = 1.0
         food_reachable = 0.0
         food_health_margin = -1.0
     else:
@@ -43,6 +46,13 @@ def get_observation_features(state, previous_isolated_space=None):
 
         # Check if we are within margin of reaching food before starving
         food_health_margin = (own_snake["health"] - raw_food_path_distance) / 100
+
+    if target_food is None:
+        food_x = own_head_x
+        food_y = own_head_y
+    else:
+        food_x, food_y = target_food
+
 
     # accessible space direction relative to board size
     directional_space = get_directional_space(this_board, own_snake)
@@ -107,7 +117,22 @@ def get_observation_features(state, previous_isolated_space=None):
     opponent_threats = finalize_opponent_threats
 
 
-    # REMEMBER new features must get added as last element. It acts like a queue. Iteration number says what iteration it got introduced
+    total_opponents = training_config.BATTLESNAKE_CONFIG.get("num_players") -1
+    alive_opponents = 0
+
+    for snake in this_board["snakes"]:
+        if snake["id"] == own_snake["id"]:
+            continue
+        alive_opponents += 1
+
+    # Normalize value
+    if total_opponents == 0:
+        opponents_alive_ratio = -1.0
+    else:
+        opponents_alive_ratio = alive_opponents / total_opponents
+
+
+    # REMEMBER new features must get added as last element. It acts like a queue for evaluation. Iteration number says what iteration it got introduced
     features = {
 
         # Iteration 1
@@ -116,8 +141,9 @@ def get_observation_features(state, previous_isolated_space=None):
         "own_moves_safe_down": own_moves_safe[2],
         "own_moves_safe_left": own_moves_safe[3],
 
-        "food_direction_x": (food["x"] - own_head_x) / (this_board["width"] - 1),
-        "food_direction_y": (food["y"] - own_head_y) / (this_board["height"] - 1),
+        # Removed in iteration 30 - added again in iteration 31
+        "food_direction_x": (food_x - own_head_x) / (this_board["width"] - 1),
+        "food_direction_y": (food_y - own_head_y) / (this_board["height"] - 1),
 
         "health": own_snake["health"] / 100,
 
@@ -175,10 +201,13 @@ def get_observation_features(state, previous_isolated_space=None):
         "opponent_threat_presence_left": opponent_threat_presence[3],
 
         # Iteration 26
+        "opponents_alive": opponents_alive_ratio,
 
+        # Iteration 30
+        "food_path_up": float(food_direction == 0),
+        "food_path_right": float(food_direction == 1),
+        "food_path_down": float(food_direction == 2),
+        "food_path_left": float(food_direction == 3),
 
     }
     return features
-
-def get_observation_size(state):
-    return len(get_observation_features(state))

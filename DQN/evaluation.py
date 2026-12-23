@@ -1,5 +1,6 @@
 import csv
 import argparse
+import random
 from collections import Counter
 from pathlib import Path
 from contextlib import closing
@@ -7,9 +8,12 @@ from contextlib import closing
 import numpy as np
 from stable_baselines3 import DQN
 
-from hisss_tools import (new_game,board,advance, seed_native)
-from prep_observation import prepare_observation, get_observation_features
+from hisss_tools import new_game, board, advance, seed_native, replay
 import training_config
+if training_config.BLACKOUT_MODE:
+    from blackout_prep_observation import get_observation_features
+else:
+    from prep_observation import get_observation_features
 
 
 def evaluate_model(model_path, sparring_path=None, nr_runs=training_config.EVALUATION_GAMES, seed_start=training_config.EVALUATION_SEED_START, output_file=None,):
@@ -31,11 +35,10 @@ def evaluate_model(model_path, sparring_path=None, nr_runs=training_config.EVALU
     losses = 0
 
     observation_feature = None
-    def greedy(game):
+    def greedy(state):
         nonlocal observation_feature
 
-        features = get_observation_features(board(game))
-        observation = prepare_observation(board(game))
+        features = get_observation_features(state)
 
         if observation_feature is None:
             observation_feature = list(features.keys())
@@ -56,6 +59,7 @@ def evaluate_model(model_path, sparring_path=None, nr_runs=training_config.EVALU
 
     for i in range(nr_runs):
         seed = seed_start + i
+        random.seed(seed)  # Match rule-based opponents' tie breaking across runs.
         total = 0.0
         apples_eaten = 0
         turns = 0
@@ -84,20 +88,20 @@ def evaluate_model(model_path, sparring_path=None, nr_runs=training_config.EVALU
                 if turn == training_config.EVALUATION_TURN_LIMIT:
                     break
 
-                action = greedy(game)
+                action = greedy(state)
 
                 seed_native(real_rng.integers(2**31 - 1))
 
-                reward, done, ate, head_collision_kills, body_collision_kills = advance(game, action,1, sparring_partner) # Step just indicate what sparring partner we compete against. High value = dqn
+                reward, done, ate, body_kills, head_kills = advance(game, action, 1, sparring_partner)
 
                 total += reward
                 apples_eaten += int(ate)
-                head_to_head_wins += head_collision_kills
-                body_collision_kills += body_collision_kills
+                head_to_head_wins += head_kills
+                body_collision_kills += body_kills
 
                 turns = game.turns_played
 
-                if game.is_terminal():
+                if done:
                     alive = game.players_alive()
 
                     if game.num_players_alive() == 0:
@@ -132,7 +136,7 @@ def evaluate_model(model_path, sparring_path=None, nr_runs=training_config.EVALU
             "final_length": final_length,
             "cause_of_death": cause_of_death,
             "elimination_turn": elimination_turn,
-            "head_collision_kills": head_collision_kills,
+            "head_collision_kills": head_to_head_wins,
             "body_collision_kills": body_collision_kills,
             "outcome": outcome,
         })
@@ -286,7 +290,29 @@ def evaluate_model(model_path, sparring_path=None, nr_runs=training_config.EVALU
     print(f"\nSaved game results to: {output_file}")
     print(f"Saved evaluation summary to: {summary_file}")
 
+    if training_config.REPLAY_ENABLED:
+        replay_model(args.model, training_config.REPLAY_SEED)
+
     return results
+
+def replay_model(model_path, seed):
+    model = DQN.load(str(model_path), device="cpu")
+
+    def greedy(game):
+        if training_config.BLACKOUT_MODE:
+            state = board(game, training_config.BLACKOUT_VIEW_RADIUS)
+        else:
+            state = board(game)
+
+        features = get_observation_features(state)
+        observation = np.array(list(features.values()), dtype=np.float32)
+
+        action, _ = model.predict(observation, deterministic=True)
+        return int(action)
+
+    replay(greedy, seed, model_path.parent / f"replay_seed{seed}.gif","DQN: evaluation replay"
+    )
+
 
 
 if __name__ == "__main__":
