@@ -24,7 +24,7 @@ THRESHOLD_SAVE_INCREMENT = 5000  # subsequent threshold for getting a new agent
 BATTLESNAKE_CONFIG = {
     "w": 11,
     "h": 11,
-    "num_players": 4,
+    "num_players": 1,
     "min_food": 1,
     "food_spawn_chance": 0,
     "all_actions_legal": True,
@@ -33,7 +33,7 @@ BATTLESNAKE_CONFIG = {
 
 # Game reward values
 REWARDS = {
-    "death": -1,
+    "death": -2,
     "win": 0.0,
     "apple": 1.0,
     "step": -0.01,

@@ -8,6 +8,9 @@ def prepare_observation(state):
     features = get_observation_features(state)
     return np.array(list(features.values()), dtype=np.float32)
 
+def get_observation_size(state):
+    return len(get_observation_features(state))
+
 def get_observation_features(state, previous_isolated_space=None):
     this_board = state["board"]
     board_size = this_board["width"] * this_board["height"]
@@ -123,11 +126,10 @@ def get_observation_features(state, previous_isolated_space=None):
         alive_opponents += 1
 
     # Normalize value
-    opponents_alive_ratio = alive_opponents / total_opponents
-
-
-
-
+    if total_opponents == 0:
+        opponents_alive_ratio = -1.0
+    else:
+        opponents_alive_ratio = alive_opponents / total_opponents
 
 
     # REMEMBER new features must get added as last element. It acts like a queue for evaluation. Iteration number says what iteration it got introduced
@@ -139,8 +141,9 @@ def get_observation_features(state, previous_isolated_space=None):
         "own_moves_safe_down": own_moves_safe[2],
         "own_moves_safe_left": own_moves_safe[3],
 
-        "food_direction_x": (food_x - own_head_x) / (this_board["width"] - 1),
-        "food_direction_y": (food_y - own_head_y) / (this_board["height"] - 1),
+        # Removed in iteration 30
+        #"food_direction_x": (food_x - own_head_x) / (this_board["width"] - 1),
+        #"food_direction_y": (food_y - own_head_y) / (this_board["height"] - 1),
 
         "health": own_snake["health"] / 100,
 
@@ -200,8 +203,11 @@ def get_observation_features(state, previous_isolated_space=None):
         # Iteration 26
         "opponents_alive": opponents_alive_ratio,
 
+        # Iteration 30
+        "food_path_up": float(food_direction == 0),
+        "food_path_right": float(food_direction == 1),
+        "food_path_down": float(food_direction == 2),
+        "food_path_left": float(food_direction == 3),
+
     }
     return features
-
-def get_observation_size(state):
-    return len(get_observation_features(state))
