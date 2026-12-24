@@ -4,82 +4,49 @@ import numpy as np
 
 DELTAS = ((0, 1), (1, 0), (0, -1), (-1, 0))
 
-def calculate_accessible_space(board, own_snake, next_head):
-    width, height = board["width"], board["height"]
+""" Used as observations """
+def calculate_directional_space(board, own_snake):
+    """
+    Calculates the proportion of reachable board space for each direction.
+    Returns a normalized value betwen 0 and 1 for each direction.
+    A Higher value indicates more space
+    """
 
-    #Occupied spaces
-    own_blocked, opponent_blocked = get_blocked_spaces(board, own_snake, next_head)
-
-    blocked_spaces = own_blocked | opponent_blocked
-
-    # The proposed head position needs to be in an available space
-    if next_head in blocked_spaces:
-        return 0
-
-    # Check for accessible spaces
-    visited_spaces = set() # initialized as empty
-
-    queue = deque([next_head]) # adds proposed head position
-    visited_spaces.add(next_head)
-
-    accessible_space = 0 # amount of free space in that direction
-
-    # Flood out to check all remaining space
-    while queue:
-        tile = queue.popleft()
-        x, y = tile
-
-        accessible_space += 1
-
-        # Check neighboring positions
-        for delta_x, delta_y in DELTAS:
-            next_x = x + delta_x
-            next_y = y + delta_y
-
-            # Skip positions if outside grid
-            if next_x < 0 or next_x >= width or next_y < 0 or next_y >= height:
-                continue
-
-            # Skip already visited positions
-            if  (next_x, next_y) in visited_spaces:
-                continue
-
-            # Skip blocked positions
-            if (next_x, next_y) in blocked_spaces:
-                continue
-
-            # we have now visited this space and can mark it as available
-            visited_spaces.add((next_x, next_y))
-            queue.append((next_x, next_y)) # add this space to queue to check its neighbo
-
-    return accessible_space
-
-def get_directional_space(board, own_snake):
-    head_x, head_y = own_snake["head"]["x"], own_snake["head"]["y"]
-    width, height = board["width"], board["height"]
+    head = (
+        own_snake["head"]["x"],
+        own_snake["head"]["y"]
+    )
+    board_size = board["width"] * board["height"]
 
     space_values = []
 
-    # Check neighboring positions
-    for delta_x, delta_y in DELTAS:
-        next_x = head_x + delta_x
-        next_y = head_y + delta_y
+    for direction in range(4):
+        next_head = get_adjacent_position(head, direction, board)
 
-        # Skip positions if outside grid
-        if next_x < 0 or next_x >= width or next_y < 0 or next_y >= height:
-            space_values.append(0) # That direction has a value of 0. meaning it's a dead end
+        if next_head is None:
+            space_values.append(0)
             continue
 
-        next_head = (next_x, next_y)
+        # Occupied spaces
+        own_blocked, opponent_blocked = get_blocked_positions(board, own_snake, next_head)
+        blocked_spaces = own_blocked | opponent_blocked
 
-        available_spaces = calculate_accessible_space(board, own_snake, next_head)
+        # The proposed head position needs to be in an available space
+        if next_head in blocked_spaces:
+            space_values.append(0)
+            continue
 
-        # Normalize between 0 and 1
-        space_values.append(available_spaces / (width * height))
+        # Calculate the reachable space from the proposed head position
+        available_spaces = calculate_flood_fill_space(board, next_head, blocked_spaces)
+        space_values.append(available_spaces / board_size)
 
     return space_values
+def find_nearest_food_path(board, own_snake):
+    """
+    Finds the nearest food position by using A* to navigate through obstacles.
+    Returns optimal direction, distance to food and the food in question
+    """
 
-def find_food_path(board, own_snake):
     food_positions = get_food_positions(board)
 
     if not food_positions:
@@ -104,7 +71,106 @@ def find_food_path(board, own_snake):
         return None, None, None
 
     return best_direction, best_distance, best_food
+def get_opponent_move_options(board, own_snake):
+    """
+    Predicts which direction opponents might move
+    Returns dictionary of opponents:
+        Current head, possible moves, length
+    """
+    opponent_predictions = {}
 
+    for opponent in board["snakes"]:
+        if opponent["id"] == own_snake["id"]:
+            continue
+
+        current_head, predictions = get_legal_opponent_moves(opponent, board)
+
+        opponent_predictions[opponent["id"]] = {
+            "current_head": current_head,
+            "possible_moves": predictions,
+            "length": len(opponent["body"]),
+        }
+
+    return opponent_predictions
+def calculate_wall_proximity(head, board):
+    """
+        Calculates the proximity  of snakes head to each wall
+        Higher value indicates that the head is closer to the wall.
+        returns dictionary of normalized proximity between 0-1 for each direction
+    """
+    width, height = board["width"], board["height"]
+    head_x, head_y = head["x"], head["y"]
+
+    distances = {
+        "left": head_x,
+        "right": width - 1 - head_x,
+        "down": head_y,
+        "up": height - 1 - head_y,
+    }
+
+    proximity = {}
+
+    for direction, distance in distances.items():
+        proximity[direction] = 1.0 / (distance + 1)
+
+    return proximity
+def calculate_directional_space_loss(board, own_snake):
+    """
+    Calculates the proportion of reachable space lost after each possible direction.
+    Returns four normalized values for each direction.
+    Higher value means we have lost more space to work with
+    """
+
+    head_position = (own_snake["head"]["x"], own_snake["head"]["y"])
+    board_size = board["width"] * board["height"]
+
+
+    # Blocked spaces
+    own_blocked, opponent_blocked = get_blocked_positions(board, own_snake, head_position)
+    blocked_spaces = own_blocked | opponent_blocked
+
+    # Current accessible space
+    current_space = calculate_flood_fill_space(board, head_position, blocked_spaces)
+
+    space_loss = []
+
+    # Check neighboring positions
+    for direction in range(4):
+        predicted_head_position = get_adjacent_position(head_position, direction, board)
+
+        if predicted_head_position is None:
+            space_loss.append(1.0) #
+            continue
+
+        new_space = calculate_reachable_space_after_move(board, own_snake, predicted_head_position)
+
+        # Compare the situation
+        loss = max(0, current_space - new_space) / board_size
+
+        space_loss.append(min(loss, 1.0))
+
+    return space_loss
+
+"""Helper methods for reusable code"""
+
+""" Navigation Logic """
+def get_adjacent_position(position, direction, board):
+    delta_x, delta_y = DELTAS[direction]
+
+    next_position = (
+        position[0] + delta_x,
+        position[1] + delta_y,
+    )
+
+    width, height = board["width"], board["height"]
+
+    # Skip positions if outside grid
+    x, y = next_position
+
+    if x < 0 or x >= width or y < 0 or y >= height:
+        return None
+
+    return next_position
 def path_finding_algorithm(board, own_snake, target):
     head = (own_snake["head"]["x"], own_snake["head"]["y"])
     width, height = board["width"], board["height"]
@@ -133,16 +199,17 @@ def path_finding_algorithm(board, own_snake, target):
         x, y = position
 
         # Check each direction
-        for i, (delta_x, delta_y) in enumerate(DELTAS):
-            next_position = (x + delta_x, y + delta_y)
-            next_x, next_y = next_position
+        for i in range(4):
+            next_position = get_adjacent_position(position, i, board)
 
-            # Skip positions if outside grid
-            if next_x < 0 or next_x >= width or next_y < 0 or next_y >= height:
+            if next_position is None:
                 continue
 
+            next_x, next_y = next_position
+
+
             # Get blocked spaces for this predicted direction
-            own_blocked, opponent_blocked = get_blocked_spaces(board, own_snake, next_position)
+            own_blocked, opponent_blocked = get_blocked_positions(board, own_snake, next_position)
             blocked_spaces = own_blocked | opponent_blocked
 
             # Check obstacles
@@ -168,51 +235,12 @@ def path_finding_algorithm(board, own_snake, target):
             heapq.heappush(queue, (new_cost + heuristic, new_cost, counter, next_position, new_direction))
 
     return None, None
+def get_blocked_positions(board, selected_snake, next_head_destination):
+    """
+    Returns all obstacle positions on board.
+    The Selected snake's tail is excluded if it does not eat an apple the next turn
+     """
 
-def predict_opponent_moves(opponent, board):
-    width, height = board["width"], board["height"]
-    head = opponent["head"]
-
-    current_head = (head["x"], head["y"])
-    predictions = []
-
-    for delta_x, delta_y in DELTAS:
-        next_x = head["x"] + delta_x
-        next_y = head["y"] + delta_y
-
-        # Skip positions if outside grid
-        if next_x < 0 or next_x >= width or next_y < 0 or next_y >= height:
-            continue
-
-        # Skip blocked positions
-        own_blocked, opponent_blocked = get_blocked_spaces(board, opponent, (next_x, next_y))
-        blocked_spaces = own_blocked | opponent_blocked
-
-        if (next_x, next_y) in blocked_spaces:
-            continue
-
-        predictions.append((next_x, next_y))
-
-    return current_head, predictions
-
-def predict_all_opponents(board, own_snake):
-    opponent_predictions = {}
-
-    for opponent in board["snakes"]:
-        if opponent["id"] == own_snake["id"]:
-            continue
-
-        current_head, predictions = predict_opponent_moves(opponent, board)
-
-        opponent_predictions[opponent["id"]] = {
-            "current_head": current_head,
-            "possible_moves": predictions,
-            "length": len(opponent["body"]),
-        }
-
-    return opponent_predictions
-
-def get_blocked_spaces(board, selected_snake, next_head_destination):
     # Food Positions
     food_positions = get_food_positions(board)
 
@@ -236,27 +264,113 @@ def get_blocked_spaces(board, selected_snake, next_head_destination):
             own_blocked.discard((tail["x"], tail["y"]))
 
     return own_blocked, opponent_blocked
+def calculate_flood_fill_space(board, start, blocked_spaces):
+    width, height = board["width"], board["height"]
 
+
+    # Check for accessible spaces
+    visited_spaces = set() # initialized as empty
+
+    queue = deque([start]) # adds proposed head position
+    visited_spaces.add(start)
+
+    accessible_space = 0 # amount of free space in that direction
+
+    # Flood out to check all remaining space
+    while queue:
+        tile = queue.popleft()
+        x, y = tile
+
+        accessible_space += 1
+
+        # Check neighboring positions
+        for delta_x, delta_y in DELTAS:
+            next_x = x + delta_x
+            next_y = y + delta_y
+            next_position = (next_x, next_y)
+
+            # Skip positions if outside grid
+            if next_x < 0 or next_x >= width or next_y < 0 or next_y >= height:
+                continue
+
+            # Skip already visited positions
+            if  next_position in visited_spaces:
+                continue
+
+            # Skip blocked positions
+            if next_position in blocked_spaces:
+                continue
+
+            # we have now visited this space and can mark it as available
+            visited_spaces.add(next_position)
+            queue.append(next_position) # add this space to queue to check its neighbor
+
+    return accessible_space
+
+""" Prediction Logic"""
+def calculate_reachable_space_after_move(board, own_snake, next_head):
+
+    food_positions = get_food_positions(board)
+    new_body = simulate_snake_body(own_snake, next_head, food_positions)
+
+    own_blocked, opponent_blocked = get_blocked_positions(board, own_snake, next_head)
+
+    blocked_spaces = own_blocked | opponent_blocked
+
+    if next_head in blocked_spaces:
+        return 0
+
+    # update blocked positions using the simulated body
+    blocked_spaces = set(new_body[1:]) | opponent_blocked
+
+    return calculate_flood_fill_space(board, next_head, blocked_spaces)
+def simulate_snake_body(own_snake, next_head, food_positions):
+    body = []
+    for body_part in own_snake["body"]:
+        body.append((body_part["x"], body_part["y"]))
+
+    will_grow = will_snake_grow(next_head, food_positions)
+
+    if will_grow:
+        new_body = [next_head] + body
+    else:
+        new_body = [next_head] + body[:-1]
+
+    return new_body
+
+""" Food Logic """
+def will_snake_grow(next_head, food_positions):
+    return next_head in food_positions
 def get_food_positions(board):
     return {(food["x"], food["y"]) for food in board["food"]}
 
-def will_snake_grow(next_head, food_positions):
-    return next_head in food_positions
+""" Opponents Logic"""
+def get_legal_opponent_moves(opponent, board):
+    """
+    Predicts what legal moves opponents makes
+    """
+    head = (
+        opponent["head"]["x"],
+        opponent["head"]["y"]
+    )
 
-def calculate_wall_proximity(head, board):
-    width, height = board["width"], board["height"]
-    head_x, head_y = head["x"], head["y"]
 
-    distances = {
-        "left": head_x,
-        "right": width - 1 - head_x,
-        "down": head_y,
-        "up": height - 1 - head_y,
-    }
+    predictions = []
 
-    proximity = {}
+    for direction in range(4):
+        next_position = get_adjacent_position(head, direction, board)
 
-    for direction, distance in distances.items():
-        proximity[direction] = 1.0 / (distance + 1)
+        if next_position is None:
+            continue
 
-    return proximity
+        own_blocked, opponent_blocked = get_blocked_positions(board, opponent, next_position)
+
+        blocked_spaces = own_blocked | opponent_blocked
+
+        if next_position in blocked_spaces:
+            continue
+
+        predictions.append(next_position)
+
+    return head, predictions
+

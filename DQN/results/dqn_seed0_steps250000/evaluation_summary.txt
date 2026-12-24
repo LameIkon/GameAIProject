@@ -9,7 +9,7 @@ Turn Limit: 250
 ---------- HISSS configurations ----------
 w: 11
 h: 11
-num_players: 1
+num_players: 4
 min_food: 1
 food_spawn_chance: 0
 all_actions_legal: True
@@ -80,27 +80,26 @@ body_collision_kill: 0.1
 
 ========== EVALUATION SUMMARY ==========
 Games: 100
-Wins: 0
-Draws: 100
-Losses: 0
+Wins: 24
+Draws: 9
+Losses: 67
 
 ---------- Kills statistics ----------
-head collision kills: 0
-body collision kills: 0
+head collision kills: 12
+body collision kills: 4
 
 ---------- Average ----------
-Average turns: 360.42
-Average apples: 29.13
-Average length: 32.13
-Average reward: 23.83
+Average turns: 39.65
+Average apples: 2.67
+Average length: 5.95
+Average reward: 0.82
 
 ---------- Median ----------
-Median turns: 374.00
-Median apples: 30.00
-Median length: 33.00
-Median reward: 25.23
+Median turns: 24.50
+Median apples: 2.00
+Median length: 5.00
+Median reward: -0.21
 
 ---------- Causes of death ----------
-snake-self-collision: 58 (58.0%)
-out-of-health: 24 (24.0%)
-wall-collision: 18 (18.0%)
+head-collision: 73 (73.0%)
+snake-collision: 3 (3.0%)

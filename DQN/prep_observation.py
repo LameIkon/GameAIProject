@@ -1,7 +1,6 @@
 import numpy as np
 import training_config
 import board_calculations
-#from board_calculations import get_directional_space, find_food_path, predict_all_opponents,
 
 DELTAS = ((0, 1), (1, 0), (0, -1), (-1, 0))
 
@@ -35,7 +34,7 @@ def get_observation_features(state, previous_isolated_space=None):
     #food = min(this_board["food"], key=lambda p: (abs(p["x"] - own_head_x) + abs(p["y"] - own_head_y), p["x"], p["y"]), default=own_snake["head"])
 
     # A* food path
-    food_direction, raw_food_path_distance, target_food = board_calculations.find_food_path(this_board, own_snake)
+    food_direction, raw_food_path_distance, target_food = board_calculations.find_nearest_food_path(this_board, own_snake)
 
     if raw_food_path_distance is None:
         food_path_distance = 1.0
@@ -56,7 +55,7 @@ def get_observation_features(state, previous_isolated_space=None):
 
 
     # accessible space direction relative to board size
-    directional_space = board_calculations.get_directional_space(this_board, own_snake)
+    directional_space = board_calculations.calculate_directional_space(this_board, own_snake)
 
     # assess the ratio in which snakes body can fit in the accessible space
     directional_space_ratio = []
@@ -83,7 +82,7 @@ def get_observation_features(state, previous_isolated_space=None):
     wall_proximity = board_calculations.calculate_wall_proximity(own_snake["head"], this_board)
 
     # Predict opponents moving direction
-    opponent_predictions = board_calculations.predict_all_opponents(this_board, own_snake)
+    opponent_predictions = board_calculations.get_opponent_move_options(this_board, own_snake)
     opponent_threats = [None, None, None, None] # Indicate between negative, 0, positive. negative = we are larger, 0 = equal, positive = we are smaller
     opponent_threat_presence = [0.0, 0.0, 0.0, 0.0] # sets to 1 if opponent can enter that space
 
