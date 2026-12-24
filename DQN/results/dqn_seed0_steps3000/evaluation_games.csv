@@ -1,0 +1,2 @@
+game,seed,turns,apples_eaten,total_reward,final_length,cause_of_death,elimination_turn,head_collision_kills,body_collision_kills,outcome
+1,0,11,0,-2.1,3,wall-collision,10,0,0,draw

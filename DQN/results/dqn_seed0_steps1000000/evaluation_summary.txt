@@ -6,6 +6,16 @@ Sparring model ID: sparring_dqn
 Sparring model path: results\dqn_seed0_steps1000000\sparring_dqn.zip
 Turn Limit: 250
 
+---------- HISSS configurations ----------
+w: 11
+h: 11
+num_players: 1
+min_food: 1
+food_spawn_chance: 0
+all_actions_legal: True
+Blackout_mode: False
+Blackout_view_radius: 1
+
 ---------- DQN parameters ----------
 device: cpu
 learning_rate: 0.0001
@@ -21,14 +31,17 @@ policy_kwargs: {'net_arch': [32, 32]}
 ---------- Training configurations ----------
 Training Steps: 1000000
 Training Seed: 0
+opponent_switching: False
+Threshold_save_agent: 10000
+Threshold_save_increment: 5000
 
 ---------- Evaluation configurations ----------
-Number of games: 1000
+Number of games: 100
 Evaluation seed start: 0
 Evaluation turn limit: 3000
 
 ---------- observation features ----------
-Observation feature count: 23
+Observation feature count: 27
 0: own_moves_safe_up
 1: own_moves_safe_right
 2: own_moves_safe_down
@@ -52,32 +65,42 @@ Observation feature count: 23
 20: food_path_distance
 21: food_reachable
 22: food_health_margin
+23: food_path_up
+24: food_path_right
+25: food_path_down
+26: food_path_left
 
 ---------- Reward values ----------
-death: -1
+death: -2
 win: 0.0
 apple: 1.0
 step: -0.01
+head_collision_kill: 0.5
+body_collision_kill: 0.1
 
 ========== EVALUATION SUMMARY ==========
-Games: 1000
+Games: 100
 Wins: 0
-Draws: 1000
+Draws: 100
 Losses: 0
 
+---------- Kills statistics ----------
+head collision kills: 0
+body collision kills: 0
+
 ---------- Average ----------
-Average turns: 574.40
-Average apples: 29.11
-Average length: 32.10
-Average reward: 22.66
+Average turns: 338.24
+Average apples: 29.56
+Average length: 32.56
+Average reward: 24.48
 
 ---------- Median ----------
-Median turns: 569.00
-Median apples: 29.00
-Median length: 32.00
-Median reward: 22.74
+Median turns: 328.50
+Median apples: 30.00
+Median length: 33.00
+Median reward: 24.80
 
 ---------- Causes of death ----------
-snake-self-collision: 482 (48.2%)
-out-of-health: 448 (44.8%)
-wall-collision: 70 (7.0%)
+snake-self-collision: 49 (49.0%)
+wall-collision: 47 (47.0%)
+out-of-health: 4 (4.0%)
