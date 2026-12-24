@@ -1,5 +1,5 @@
 # Training configuration
-TRAINING_STEPS = 1000000
+TRAINING_STEPS = 250000
 TRAINING_SEED = 0
 
 # Evaluation configuration

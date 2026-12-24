@@ -242,3 +242,21 @@ def get_food_positions(board):
 
 def will_snake_grow(next_head, food_positions):
     return next_head in food_positions
+
+def calculate_wall_proximity(head, board):
+    width, height = board["width"], board["height"]
+    head_x, head_y = head["x"], head["y"]
+
+    distances = {
+        "left": head_x,
+        "right": width - 1 - head_x,
+        "down": head_y,
+        "up": height - 1 - head_y,
+    }
+
+    proximity = {}
+
+    for direction, distance in distances.items():
+        proximity[direction] = 1.0 / (distance + 1)
+
+    return proximity
