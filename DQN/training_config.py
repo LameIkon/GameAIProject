@@ -3,13 +3,13 @@ TRAINING_STEPS = 250000
 TRAINING_SEED = 0
 
 # Evaluation configuration
-EVALUATION_GAMES = 100
+EVALUATION_GAMES = 7
 EVALUATION_TURN_LIMIT = 3000
 EVALUATION_SEED_START = 0
 
 # Replay - used only on already existing models
-REPLAY_ENABLED = False
-REPLAY_SEED = 104
+REPLAY_ENABLED = True
+REPLAY_SEED = 6
 
 # Game configuration
 TURN_LIMIT = 250 # No idea what it does but it is used. Changing this value didn't seem to change anything in training

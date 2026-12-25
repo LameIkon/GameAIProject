@@ -177,6 +177,33 @@ def calculate_safe_directions(board, own_snake):
 
     return safe_directions
 
+def calculate_post_move_escape_space(board, own_snake):
+    """
+    Calculates reachable space after each possible movement.
+    Simulates the snake's body movement, including tail movement and growth.
+    Returns list of gour normalized reachable-space values in DELTAS order.
+    """
+    board_size = board["width"] * board["height"]
+
+    head = (
+        own_snake["head"]["x"],
+        own_snake["head"]["y"]
+    )
+
+    escape_space = []
+
+    for direction in range(4):
+        next_head = get_adjacent_position(head, direction, board)
+
+        if next_head is None:
+            escape_space.append(0.0)
+            continue
+
+        reachable_cells = calculate_reachable_space_after_move(board, own_snake, next_head)
+        escape_space.append(reachable_cells / board_size)
+
+    return escape_space
+
 """Helper methods for reusable code"""
 
 """ Navigation Logic """

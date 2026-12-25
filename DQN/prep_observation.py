@@ -31,13 +31,14 @@ def get_observation_features(state, previous_isolated_space=None):
     # A* food path
     food_direction, raw_food_path_distance, target_food = board_calculations.find_nearest_food_path(this_board, own_snake)
 
+    max_distance = (this_board["width"] - 1) + (this_board["height"] - 1)
     if raw_food_path_distance is None:
-        food_path_distance = 1.0
+        food_path_distance = 0.0
         food_reachable = 0.0
         food_health_margin = -1.0
     else:
-        food_path_distance = min(raw_food_path_distance / board_size, 1)
-        food_reachable = 1.0 / (1.0 + raw_food_path_distance)
+        food_path_distance = 1.0 / (1.0 + raw_food_path_distance)
+        food_reachable = 1.0
 
         # Check if we are within margin of reaching food before starving
         food_health_margin = (own_snake["health"] - raw_food_path_distance) / 100
@@ -131,7 +132,7 @@ def get_observation_features(state, previous_isolated_space=None):
 
     directional_space_loss = board_calculations.calculate_directional_space_loss(this_board, own_snake)
 
-
+    post_move_escape_space = board_calculations.calculate_post_move_escape_space(this_board, own_snake)
     # REMEMBER new features must get added as last element. It acts like a queue for evaluation. Iteration number says what iteration it got introduced
     features = {
 
@@ -158,7 +159,7 @@ def get_observation_features(state, previous_isolated_space=None):
         "own_snake_length": our_snake_length,
 
         # Iteration 8 - Only existed in this iteration
-        #"food_urgency": food_urgency,
+        "food_urgency": food_urgency,
 
         # Iteration 9
         "wall_distance_left": wall_distances[0],
@@ -220,6 +221,12 @@ def get_observation_features(state, previous_isolated_space=None):
         "space_loss_right": directional_space_loss[1],
         "space_loss_down": directional_space_loss[2],
         "space_loss_left": directional_space_loss[3],
+
+        # Iteration 36 - Post-move escape space
+        #"escape_space_up": post_move_escape_space[0],
+        #"escape_space_right": post_move_escape_space[1],
+        #"escape_space_down": post_move_escape_space[2],
+        #"escape_space_left": post_move_escape_space[3],
 
     }
     return features

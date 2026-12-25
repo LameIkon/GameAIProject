@@ -16,6 +16,16 @@ else:
     from prep_observation import get_observation_features
 
 
+DELTAS = ((0, 1), (1, 0), (0, -1), (-1, 0))
+
+DIRECTION_NAMES = {
+    0: "UP",
+    1: "RIGHT",
+    2: "DOWN",
+    3: "LEFT"
+}
+
+
 def evaluate_model(model_path, sparring_path=None, nr_runs=training_config.EVALUATION_GAMES, seed_start=training_config.EVALUATION_SEED_START, output_file=None,):
     model_path = Path(model_path)
 
@@ -69,6 +79,12 @@ def evaluate_model(model_path, sparring_path=None, nr_runs=training_config.EVALU
         outcome = "turn_limit"
         final_length = None
 
+        last_action = None
+        last_direction = None
+        last_head = None
+        last_destination = None
+
+
         real_rng = np.random.default_rng(seed)
 
         with closing(new_game(seed)) as game:
@@ -89,6 +105,24 @@ def evaluate_model(model_path, sparring_path=None, nr_runs=training_config.EVALU
                     break
 
                 action = greedy(state)
+
+                # Record the last action before advancing the game
+                action = int(action)
+
+                last_action = action
+                last_direction = DIRECTION_NAMES[action]
+
+                own_snake = state["you"]
+
+                head_x = own_snake["head"]["x"]
+                head_y = own_snake["head"]["y"]
+
+                dx, dy = DELTAS[action]
+
+                last_head = (head_x, head_y)
+                last_destination = (head_x + dx, head_y + dy)
+
+
 
                 seed_native(real_rng.integers(2**31 - 1))
 
@@ -136,6 +170,10 @@ def evaluate_model(model_path, sparring_path=None, nr_runs=training_config.EVALU
             "final_length": final_length,
             "cause_of_death": cause_of_death,
             "elimination_turn": elimination_turn,
+            "last_action": last_action,
+            "last_direction": last_direction,
+            "last_head": last_head,
+            "last_destination": last_destination,
             "head_collision_kills": head_to_head_wins,
             "body_collision_kills": body_collision_kills,
             "outcome": outcome,

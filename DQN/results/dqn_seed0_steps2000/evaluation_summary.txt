@@ -14,7 +14,7 @@ min_food: 1
 food_spawn_chance: 0
 all_actions_legal: True
 Blackout_mode: False
-Blackout_view_radius: 5
+Blackout_view_radius: 1
 
 ---------- DQN parameters ----------
 device: cpu
@@ -41,7 +41,7 @@ Evaluation seed start: 0
 Evaluation turn limit: 3000
 
 ---------- observation features ----------
-Observation feature count: 27
+Observation feature count: 34
 0: own_moves_safe_up
 1: own_moves_safe_right
 2: own_moves_safe_down
@@ -62,13 +62,20 @@ Observation feature count: 27
 17: directional_space_ratio_right
 18: directional_space_ratio_down
 19: directional_space_ratio_left
-20: food_path_distance
-21: food_reachable
-22: food_health_margin
-23: food_path_up
-24: food_path_right
-25: food_path_down
-26: food_path_left
+20: food_health_margin
+21: food_path_up
+22: food_path_right
+23: food_path_down
+24: food_path_left
+25: wall_proximity_left
+26: wall_proximity_right
+27: wall_proximity_down
+28: wall_proximity_up
+29: space_loss_up
+30: space_loss_right
+31: space_loss_down
+32: space_loss_left
+33: isolated_space
 
 ---------- Reward values ----------
 death: -2
@@ -89,10 +96,10 @@ head collision kills: 0
 body collision kills: 0
 
 ---------- Average ----------
-Average turns: 11.48
-Average apples: 0.24
-Average length: 3.24
-Average reward: -1.86
+Average turns: 10.28
+Average apples: 0.28
+Average length: 3.28
+Average reward: -1.81
 
 ---------- Median ----------
 Median turns: 11.00
@@ -101,4 +108,5 @@ Median length: 3.00
 Median reward: -2.06
 
 ---------- Causes of death ----------
-wall-collision: 100 (100.0%)
+snake-self-collision: 81 (81.0%)
+wall-collision: 19 (19.0%)
