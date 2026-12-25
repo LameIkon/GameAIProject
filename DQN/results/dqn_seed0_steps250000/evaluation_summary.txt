@@ -41,36 +41,40 @@ Evaluation seed start: 0
 Evaluation turn limit: 3000
 
 ---------- observation features ----------
-Observation feature count: 29
+Observation feature count: 33
 0: own_moves_safe_up
 1: own_moves_safe_right
 2: own_moves_safe_down
 3: own_moves_safe_left
-4: health
-5: directional_space_up
-6: directional_space_right
-7: directional_space_down
-8: directional_space_left
-9: own_snake_length
-10: directional_space_ratio_up
-11: directional_space_ratio_right
-12: directional_space_ratio_down
-13: directional_space_ratio_left
-14: food_path_distance
-15: food_reachable
-16: food_health_margin
-17: food_path_up
-18: food_path_right
-19: food_path_down
-20: food_path_left
-21: wall_proximity_left
-22: wall_proximity_right
-23: wall_proximity_down
-24: wall_proximity_up
-25: space_loss_up
-26: space_loss_right
-27: space_loss_down
-28: space_loss_left
+4: food_direction_x
+5: food_direction_y
+6: health
+7: directional_space_up
+8: directional_space_right
+9: directional_space_down
+10: directional_space_left
+11: own_snake_length
+12: wall_distance_left
+13: wall_distance_right
+14: wall_distance_down
+15: wall_distance_up
+16: directional_space_ratio_up
+17: directional_space_ratio_right
+18: directional_space_ratio_down
+19: directional_space_ratio_left
+20: food_health_margin
+21: food_path_up
+22: food_path_right
+23: food_path_down
+24: food_path_left
+25: wall_proximity_left
+26: wall_proximity_right
+27: wall_proximity_down
+28: wall_proximity_up
+29: space_loss_up
+30: space_loss_right
+31: space_loss_down
+32: space_loss_left
 
 ---------- Reward values ----------
 death: -2
@@ -91,18 +95,17 @@ head collision kills: 0
 body collision kills: 0
 
 ---------- Average ----------
-Average turns: 297.42
-Average apples: 23.52
-Average length: 26.52
-Average reward: 18.79
+Average turns: 435.83
+Average apples: 38.11
+Average length: 41.11
+Average reward: 32.14
 
 ---------- Median ----------
-Median turns: 296.00
-Median apples: 23.00
-Median length: 26.00
-Median reward: 18.63
+Median turns: 442.00
+Median apples: 39.00
+Median length: 42.00
+Median reward: 32.89
 
 ---------- Causes of death ----------
-out-of-health: 42 (42.0%)
-snake-self-collision: 40 (40.0%)
-wall-collision: 18 (18.0%)
+snake-self-collision: 96 (96.0%)
+out-of-health: 4 (4.0%)

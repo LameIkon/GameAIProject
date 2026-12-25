@@ -160,11 +160,11 @@ def get_observation_features(state, previous_isolated_space=None):
         # Iteration 8 - Only existed in this iteration
         #"food_urgency": food_urgency,
 
-        # Iteration 9 - removed in iteration 34
-        #"wall_distance_left": wall_distances[0],
-        #"wall_distance_right": wall_distances[1],
-        #"wall_distance_down": wall_distances[2],
-        #"wall_distance_up": wall_distances[3],
+        # Iteration 9
+        "wall_distance_left": wall_distances[0],
+        "wall_distance_right": wall_distances[1],
+        "wall_distance_down": wall_distances[2],
+        "wall_distance_up": wall_distances[3],
 
         # Iteration 10
         "directional_space_ratio_up": directional_space_ratio[0],
@@ -173,10 +173,10 @@ def get_observation_features(state, previous_isolated_space=None):
         "directional_space_ratio_left": directional_space_ratio[3],
 
         # Iteration 11
-        "food_path_distance": food_path_distance,
+        #"food_path_distance": food_path_distance,
 
         # Iteration 12 - updated logic in iteration 14
-        "food_reachable": food_reachable,
+        #"food_reachable": food_reachable,
 
         # Iteration 13
         "food_health_margin":food_health_margin,
