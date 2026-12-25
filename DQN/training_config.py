@@ -7,7 +7,7 @@ EVALUATION_GAMES = 100
 EVALUATION_TURN_LIMIT = 3000
 EVALUATION_SEED_START = 0
 
-# Replay
+# Replay - used only on already existing models
 REPLAY_ENABLED = False
 REPLAY_SEED = 104
 

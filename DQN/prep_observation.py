@@ -23,12 +23,7 @@ def get_observation_features(state, previous_isolated_space=None):
     own_tail_x, own_tail_y = body[-1]
 
     # Own movement safety
-    own_moves_safe = [
-        0 <= own_head_x + dx < this_board["width"]
-        and 0 <= own_head_y + dy < this_board["height"]
-        and (own_head_x + dx, own_head_y + dy)
-        not in blocked
-        for dx, dy in DELTAS]
+    safe_directions = board_calculations.calculate_safe_directions(this_board, own_snake)
 
     # Closest food
     #food = min(this_board["food"], key=lambda p: (abs(p["x"] - own_head_x) + abs(p["y"] - own_head_y), p["x"], p["y"]), default=own_snake["head"])
@@ -134,15 +129,17 @@ def get_observation_features(state, previous_isolated_space=None):
     else:
         opponents_alive_ratio = alive_opponents / total_opponents
 
+    directional_space_loss = board_calculations.calculate_directional_space_loss(this_board, own_snake)
+
 
     # REMEMBER new features must get added as last element. It acts like a queue for evaluation. Iteration number says what iteration it got introduced
     features = {
 
-        # Iteration 1
-        "own_moves_safe_up": own_moves_safe[0],
-        "own_moves_safe_right": own_moves_safe[1],
-        "own_moves_safe_down": own_moves_safe[2],
-        "own_moves_safe_left": own_moves_safe[3],
+        # Iteration 1 - refactored in iteration 35
+        "own_moves_safe_up": safe_directions[0],
+        "own_moves_safe_right": safe_directions[1],
+        "own_moves_safe_down": safe_directions[2],
+        "own_moves_safe_left": safe_directions[3],
 
         # Removed in iteration 30 - added again in iteration 31
         "food_direction_x": (food_x - own_head_x) / (this_board["width"] - 1),
@@ -217,6 +214,12 @@ def get_observation_features(state, previous_isolated_space=None):
         "wall_proximity_right": wall_proximity["right"],
         "wall_proximity_down": wall_proximity["down"],
         "wall_proximity_up": wall_proximity["up"],
+
+        # Iteration 35
+        "space_loss_up": directional_space_loss[0],
+        "space_loss_right": directional_space_loss[1],
+        "space_loss_down": directional_space_loss[2],
+        "space_loss_left": directional_space_loss[3],
 
     }
     return features

@@ -150,6 +150,32 @@ def calculate_directional_space_loss(board, own_snake):
         space_loss.append(min(loss, 1.0))
 
     return space_loss
+def calculate_safe_directions(board, own_snake):
+    """
+    Checks which movement directions are safe from immediate collisions.
+    Returns list of four binary values: 0 or 1.
+    1 indicates a safe move; 0 indicates an unsafe move.
+    """
+    head = (
+        own_snake["head"]["x"],
+        own_snake["head"]["y"]
+    )
+
+    safe_directions = []
+
+    for direction in range(4):
+        next_head = get_adjacent_position(head, direction, board)
+
+        if next_head is None:
+            safe_directions.append(0)
+            continue
+
+        own_blocked, opponent_blocked = get_blocked_positions(board, own_snake, next_head)
+        blocked_spaces = own_blocked | opponent_blocked
+
+        safe_directions.append(int(next_head not in blocked_spaces))
+
+    return safe_directions
 
 """Helper methods for reusable code"""
 
