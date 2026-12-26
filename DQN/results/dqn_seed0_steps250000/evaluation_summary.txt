@@ -96,17 +96,17 @@ head collision kills: 0
 body collision kills: 0
 
 ---------- Average ----------
-Average turns: 438.37
-Average apples: 37.78
-Average length: 40.78
-Average reward: 31.78
+Average turns: 482.14
+Average apples: 38.25
+Average length: 41.25
+Average reward: 31.82
 
 ---------- Median ----------
-Median turns: 438.00
-Median apples: 38.00
-Median length: 41.00
-Median reward: 31.85
+Median turns: 465.50
+Median apples: 38.50
+Median length: 41.50
+Median reward: 32.39
 
 ---------- Causes of death ----------
-snake-self-collision: 91 (91.0%)
-out-of-health: 9 (9.0%)
+snake-self-collision: 85 (85.0%)
+out-of-health: 15 (15.0%)

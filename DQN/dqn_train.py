@@ -52,6 +52,8 @@ class MultiEnv(gym.Env):
     # todo: update the shape (third parameter) to match whatever you return in prepare_observations
     observation_space = gym.spaces.Box(-1., 1., (observation_number,), dtype=np.float32)
     def __init__(self):
+        self.score = 0.
+        self.apples = 0
         self.ate_previous_turn = False
         self.game, self.history, self.steps = None, [], 0
 
@@ -62,9 +64,10 @@ class MultiEnv(gym.Env):
         # Draw a new HISSS seed for each game from the seeded Gymnasium generator.
         # Only score and apples restart here; steps and history span all episodes.
         self.game = new_game(self.np_random.integers(2**31-1))
-        self.score, self.apples = 0., 0
+        self.score = 0.
+        self.apples = 0
         self.ate_previous_turn = False
-        return prepare_observation(agent_board(self.game), self.ate_previous_turn), {}
+        return prepare_observation(agent_board(self.game)), {}
 
     def step(self, action):
         """Apply one move and return (next observation, reward, terminated, truncated, info)."""

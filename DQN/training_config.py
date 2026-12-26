@@ -9,7 +9,7 @@ EVALUATION_SEED_START = 0
 
 # Replay - used only on already existing models
 REPLAY_ENABLED = True
-REPLAY_SEED = 6
+REPLAY_SEED = 79
 
 # Game configuration
 TURN_LIMIT = 250 # No idea what it does but it is used. Changing this value didn't seem to change anything in training

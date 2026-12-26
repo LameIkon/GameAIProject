@@ -57,7 +57,7 @@ def get_observation_features(state, ate_previous_turn=False):
     directional_space_ratio = []
     for space in directional_space:
         ratio = space * board_size / own_snake["length"]
-        ratio = min(ratio,1)
+        ratio = np.log1p(ratio) / np.log1p(board_size)
         directional_space_ratio.append(ratio)
 
     ## Own snake length
