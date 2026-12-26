@@ -159,7 +159,7 @@ def get_observation_features(state, ate_previous_turn=False):
         "own_snake_length": our_snake_length,
 
         # Iteration 8 - Only existed in this iteration
-        "food_urgency": food_urgency,
+        #"food_urgency": food_urgency,
 
         # Iteration 9
         "wall_distance_left": wall_distances[0],
