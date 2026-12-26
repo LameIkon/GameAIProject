@@ -4,14 +4,14 @@ import board_calculations
 
 DELTAS = ((0, 1), (1, 0), (0, -1), (-1, 0))
 
-def prepare_observation(state):
-    features = get_observation_features(state)
+def prepare_observation(state, ate_previous_turn=False):
+    features = get_observation_features(state, ate_previous_turn)
     return np.array(list(features.values()), dtype=np.float32)
 
 def get_observation_size(state):
     return len(get_observation_features(state))
 
-def get_observation_features(state, previous_isolated_space=None):
+def get_observation_features(state, ate_previous_turn=False):
     this_board = state["board"]
     board_size = this_board["width"] * this_board["height"]
 
@@ -23,13 +23,13 @@ def get_observation_features(state, previous_isolated_space=None):
     own_tail_x, own_tail_y = body[-1]
 
     # Own movement safety
-    safe_directions = board_calculations.calculate_safe_directions(this_board, own_snake)
+    safe_directions = board_calculations.calculate_safe_directions(this_board, own_snake, ate_previous_turn)
 
     # Closest food
     #food = min(this_board["food"], key=lambda p: (abs(p["x"] - own_head_x) + abs(p["y"] - own_head_y), p["x"], p["y"]), default=own_snake["head"])
 
     # A* food path
-    food_direction, raw_food_path_distance, target_food = board_calculations.find_nearest_food_path(this_board, own_snake)
+    food_direction, raw_food_path_distance, target_food = board_calculations.find_nearest_food_path(this_board, own_snake, ate_previous_turn)
 
     max_distance = (this_board["width"] - 1) + (this_board["height"] - 1)
     if raw_food_path_distance is None:
@@ -51,7 +51,7 @@ def get_observation_features(state, previous_isolated_space=None):
 
 
     # accessible space direction relative to board size
-    directional_space = board_calculations.calculate_directional_space(this_board, own_snake)
+    directional_space = board_calculations.calculate_directional_space(this_board, own_snake, ate_previous_turn)
 
     # assess the ratio in which snakes body can fit in the accessible space
     directional_space_ratio = []
@@ -130,9 +130,9 @@ def get_observation_features(state, previous_isolated_space=None):
     else:
         opponents_alive_ratio = alive_opponents / total_opponents
 
-    directional_space_loss = board_calculations.calculate_directional_space_loss(this_board, own_snake)
+    directional_space_loss = board_calculations.calculate_directional_space_loss(this_board, own_snake, ate_previous_turn)
 
-    post_move_escape_space = board_calculations.calculate_post_move_escape_space(this_board, own_snake)
+    post_move_escape_space = board_calculations.calculate_post_move_escape_space(this_board, own_snake, ate_previous_turn)
     # REMEMBER new features must get added as last element. It acts like a queue for evaluation. Iteration number says what iteration it got introduced
     features = {
 

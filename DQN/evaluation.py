@@ -45,10 +45,10 @@ def evaluate_model(model_path, sparring_path=None, nr_runs=training_config.EVALU
     losses = 0
 
     observation_feature = None
-    def greedy(state):
+    def greedy(state, ate_previous_turn):
         nonlocal observation_feature
 
-        features = get_observation_features(state)
+        features = get_observation_features(state, ate_previous_turn)
 
         if observation_feature is None:
             observation_feature = list(features.keys())
@@ -87,6 +87,8 @@ def evaluate_model(model_path, sparring_path=None, nr_runs=training_config.EVALU
 
         real_rng = np.random.default_rng(seed)
 
+        ate_previous_turn = False
+
         with closing(new_game(seed)) as game:
             for turn in range(training_config.EVALUATION_TURN_LIMIT + 1):
 
@@ -104,7 +106,7 @@ def evaluate_model(model_path, sparring_path=None, nr_runs=training_config.EVALU
                 if turn == training_config.EVALUATION_TURN_LIMIT:
                     break
 
-                action = greedy(state)
+                action = greedy(state, ate_previous_turn)
 
                 # Record the last action before advancing the game
                 action = int(action)
@@ -127,6 +129,7 @@ def evaluate_model(model_path, sparring_path=None, nr_runs=training_config.EVALU
                 seed_native(real_rng.integers(2**31 - 1))
 
                 reward, done, ate, body_kills, head_kills = advance(game, action, 1, sparring_partner)
+                ate_previous_turn = bool(ate)
 
                 total += reward
                 apples_eaten += int(ate)
@@ -329,27 +332,33 @@ def evaluate_model(model_path, sparring_path=None, nr_runs=training_config.EVALU
     print(f"Saved evaluation summary to: {summary_file}")
 
     if training_config.REPLAY_ENABLED:
-        replay_model(args.model, training_config.REPLAY_SEED)
+        replay_model(model_path, training_config.REPLAY_SEED)
 
     return results
 
 def replay_model(model_path, seed):
     model = DQN.load(str(model_path), device="cpu")
 
+    ate_previous_turn = False
+
+    def update_growth_flag(ate):
+        nonlocal ate_previous_turn
+        ate_previous_turn = ate
+
     def greedy(game):
+        nonlocal ate_previous_turn
         if training_config.BLACKOUT_MODE:
             state = board(game, training_config.BLACKOUT_VIEW_RADIUS)
         else:
             state = board(game)
 
-        features = get_observation_features(state)
+        features = get_observation_features(state, ate_previous_turn)
         observation = np.array(list(features.values()), dtype=np.float32)
 
         action, _ = model.predict(observation, deterministic=True)
         return int(action)
 
-    replay(greedy, seed, model_path.parent / f"replay_seed{seed}.gif","DQN: evaluation replay"
-    )
+    replay(greedy, seed, model_path.parent / f"replay_seed{seed}.gif","DQN: evaluation replay", on_advance=update_growth_flag)
 
 
 

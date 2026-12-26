@@ -273,7 +273,7 @@ def rollout_moves(game):
             and (x+dx, y+dy) not in occupied] or list(range(4))
 
 
-def replay(policy, seed, gif, title):
+def replay(policy, seed, gif, title, on_advance=None):
     """Play one native game; policy(game) returns an action. Draw only for playback."""
     from PIL import Image, ImageDraw
     frames, apples, total = [], 0, 0.
@@ -317,6 +317,10 @@ def replay(policy, seed, gif, title):
             reward, done, ate, _, _ = advance(game, action, 0, None)  # Rule-based opponents
             apples += ate
             total += reward
+
+            if on_advance is not None:
+                on_advance(bool(ate))
+
             if done:
                 break
     gif.parent.mkdir(exist_ok=True, parents=True)
