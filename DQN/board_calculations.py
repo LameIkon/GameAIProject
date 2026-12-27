@@ -201,6 +201,36 @@ def calculate_post_move_escape_space(board, own_snake, ate_previous_turn):
         escape_space.append(reachable_cells / board_size)
 
     return escape_space
+def find_nearest_opponent_path(board, own_snake, ate_previous_turn):
+    """
+    Finds the nearest opponent position by using A* to navigate through obstacles.
+    Returns optimal direction, distance to opponent head and the opponent in question
+    """
+
+    best_direction = None
+    best_distance = float("inf")
+    nearest_opponent = None
+
+    for snake in board["snakes"]:
+        if snake["id"] == own_snake["id"]:
+            continue
+
+        head = (snake["head"]["x"], snake["head"]["y"])
+        direction, distance = path_finding_algorithm(board, own_snake, head, ate_previous_turn)
+
+        if distance is None:
+            continue
+
+        if distance < best_distance:
+            best_direction = direction
+            best_distance = distance
+            nearest_opponent = head
+
+    if nearest_opponent is None:
+        return None, None, None
+
+    return best_direction, best_distance, nearest_opponent
+
 """Helper methods for reusable code"""
 
 """ Navigation Logic """
@@ -420,4 +450,5 @@ def get_legal_opponent_moves(opponent, board):
         predictions.append(next_position)
 
     return head, predictions
+
 

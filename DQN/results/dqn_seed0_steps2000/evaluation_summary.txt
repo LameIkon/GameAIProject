@@ -9,7 +9,7 @@ Turn Limit: 250
 ---------- HISSS configurations ----------
 w: 11
 h: 11
-num_players: 1
+num_players: 4
 min_food: 1
 food_spawn_chance: 0
 all_actions_legal: True
@@ -36,12 +36,12 @@ Threshold_save_agent: 10000
 Threshold_save_increment: 5000
 
 ---------- Evaluation configurations ----------
-Number of games: 7
+Number of games: 1
 Evaluation seed start: 0
 Evaluation turn limit: 3000
 
 ---------- observation features ----------
-Observation feature count: 34
+Observation feature count: 50
 0: own_moves_safe_up
 1: own_moves_safe_right
 2: own_moves_safe_down
@@ -54,28 +54,44 @@ Observation feature count: 34
 9: directional_space_down
 10: directional_space_left
 11: own_snake_length
-12: food_urgency
-13: wall_distance_left
-14: wall_distance_right
-15: wall_distance_down
-16: wall_distance_up
-17: directional_space_ratio_up
-18: directional_space_ratio_right
-19: directional_space_ratio_down
-20: directional_space_ratio_left
-21: food_health_margin
-22: food_path_up
-23: food_path_right
-24: food_path_down
-25: food_path_left
-26: wall_proximity_left
-27: wall_proximity_right
-28: wall_proximity_down
-29: wall_proximity_up
-30: space_loss_up
-31: space_loss_right
-32: space_loss_down
-33: space_loss_left
+12: wall_distance_left
+13: wall_distance_right
+14: wall_distance_down
+15: wall_distance_up
+16: directional_space_ratio_up
+17: directional_space_ratio_right
+18: directional_space_ratio_down
+19: directional_space_ratio_left
+20: food_health_margin
+21: opponent_threat_up
+22: opponent_threat_right
+23: opponent_threat_down
+24: opponent_threat_left
+25: opponent_threat_presence_up
+26: opponent_threat_presence_right
+27: opponent_threat_presence_down
+28: opponent_threat_presence_left
+29: opponents_alive
+30: food_path_up
+31: food_path_right
+32: food_path_down
+33: food_path_left
+34: wall_proximity_left
+35: wall_proximity_right
+36: wall_proximity_down
+37: wall_proximity_up
+38: space_loss_up
+39: space_loss_right
+40: space_loss_down
+41: space_loss_left
+42: escape_space_up
+43: escape_space_right
+44: escape_space_down
+45: escape_space_left
+46: opponent_path_up
+47: opponent_path_right
+48: opponent_path_down
+49: opponent_path_left
 
 ---------- Reward values ----------
 death: -2
@@ -86,26 +102,26 @@ head_collision_kill: 0.5
 body_collision_kill: 0.1
 
 ========== EVALUATION SUMMARY ==========
-Games: 7
+Games: 1
 Wins: 0
-Draws: 7
-Losses: 0
+Draws: 0
+Losses: 1
 
 ---------- Kills statistics ----------
 head collision kills: 0
 body collision kills: 0
 
 ---------- Average ----------
-Average turns: 11.57
+Average turns: 5.00
 Average apples: 0.00
 Average length: 3.00
-Average reward: -2.11
+Average reward: -2.04
 
 ---------- Median ----------
-Median turns: 11.00
+Median turns: 5.00
 Median apples: 0.00
 Median length: 3.00
-Median reward: -2.10
+Median reward: -2.04
 
 ---------- Causes of death ----------
-wall-collision: 7 (100.0%)
+head-collision: 1 (100.0%)

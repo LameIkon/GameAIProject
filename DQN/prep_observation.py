@@ -133,6 +133,18 @@ def get_observation_features(state, ate_previous_turn=False):
     directional_space_loss = board_calculations.calculate_directional_space_loss(this_board, own_snake, ate_previous_turn)
 
     post_move_escape_space = board_calculations.calculate_post_move_escape_space(this_board, own_snake, ate_previous_turn)
+
+    # A* opponent path
+    opponent_direction, found_opponent_path_distance, target_opponent = board_calculations.find_nearest_opponent_path(this_board, own_snake, ate_previous_turn)
+
+    if found_opponent_path_distance is None:
+        opponent_path_distance = -1
+    else:
+        opponent_path_distance  = 1.0 / (1.0 + found_opponent_path_distance)
+        food_reachable = 1.0
+
+
+
     # REMEMBER new features must get added as last element. It acts like a queue for evaluation. Iteration number says what iteration it got introduced
     features = {
 
@@ -228,5 +240,13 @@ def get_observation_features(state, ate_previous_turn=False):
         "escape_space_down": post_move_escape_space[2],
         "escape_space_left": post_move_escape_space[3],
 
+        # Iteration 46
+        "opponent_path_up": float(opponent_direction == 0),
+        "opponent_path_right": float(opponent_direction == 1),
+        "opponent_path_down": float(opponent_direction == 2),
+        "opponent_path_left": float(opponent_direction == 3),
+
+        # Iteration 47
+        "opponent_path_distance": opponent_path_distance,
     }
     return features
