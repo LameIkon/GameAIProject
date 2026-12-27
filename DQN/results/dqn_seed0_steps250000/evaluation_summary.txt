@@ -41,7 +41,7 @@ Evaluation seed start: 0
 Evaluation turn limit: 3000
 
 ---------- observation features ----------
-Observation feature count: 37
+Observation feature count: 46
 0: own_moves_safe_up
 1: own_moves_safe_right
 2: own_moves_safe_down
@@ -63,22 +63,31 @@ Observation feature count: 37
 18: directional_space_ratio_down
 19: directional_space_ratio_left
 20: food_health_margin
-21: food_path_up
-22: food_path_right
-23: food_path_down
-24: food_path_left
-25: wall_proximity_left
-26: wall_proximity_right
-27: wall_proximity_down
-28: wall_proximity_up
-29: space_loss_up
-30: space_loss_right
-31: space_loss_down
-32: space_loss_left
-33: escape_space_up
-34: escape_space_right
-35: escape_space_down
-36: escape_space_left
+21: opponent_threat_up
+22: opponent_threat_right
+23: opponent_threat_down
+24: opponent_threat_left
+25: opponent_threat_presence_up
+26: opponent_threat_presence_right
+27: opponent_threat_presence_down
+28: opponent_threat_presence_left
+29: opponents_alive
+30: food_path_up
+31: food_path_right
+32: food_path_down
+33: food_path_left
+34: wall_proximity_left
+35: wall_proximity_right
+36: wall_proximity_down
+37: wall_proximity_up
+38: space_loss_up
+39: space_loss_right
+40: space_loss_down
+41: space_loss_left
+42: escape_space_up
+43: escape_space_right
+44: escape_space_down
+45: escape_space_left
 
 ---------- Reward values ----------
 death: -2
@@ -90,27 +99,28 @@ body_collision_kill: 0.1
 
 ========== EVALUATION SUMMARY ==========
 Games: 100
-Wins: 18
-Draws: 5
-Losses: 77
+Wins: 67
+Draws: 3
+Losses: 30
 
 ---------- Kills statistics ----------
-head collision kills: 4
-body collision kills: 1
+head collision kills: 0
+body collision kills: 11
 
 ---------- Average ----------
-Average turns: 52.25
-Average apples: 2.18
-Average length: 5.53
-Average reward: 0.06
+Average turns: 105.89
+Average apples: 6.25
+Average length: 9.29
+Average reward: 4.58
 
 ---------- Median ----------
-Median turns: 45.00
-Median apples: 2.00
-Median length: 5.00
-Median reward: -0.40
+Median turns: 101.00
+Median apples: 6.00
+Median length: 9.00
+Median reward: 4.46
 
 ---------- Causes of death ----------
-head-collision: 80 (80.0%)
-snake-collision: 1 (1.0%)
-snake-self-collision: 1 (1.0%)
+snake-self-collision: 15 (15.0%)
+head-collision: 13 (13.0%)
+snake-collision: 4 (4.0%)
+out-of-health: 1 (1.0%)
