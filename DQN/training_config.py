@@ -3,7 +3,7 @@ TRAINING_STEPS = 250000
 TRAINING_SEED = 0
 
 # Evaluation configuration
-EVALUATION_GAMES = 1
+EVALUATION_GAMES = 100
 EVALUATION_TURN_LIMIT = 3000
 EVALUATION_SEED_START = 0
 
@@ -28,7 +28,7 @@ THRESHOLD_SAVE_INCREMENT = 5000  # subsequent threshold for getting a new agent
 BATTLESNAKE_CONFIG = {
     "w": 11,
     "h": 11,
-    "num_players": 1,
+    "num_players": 4,
     "min_food": 1,
     "food_spawn_chance": 0,
     "all_actions_legal": True,

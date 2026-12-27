@@ -175,6 +175,8 @@ def search(game, iterations, rng, horizon=12):
             leaf, reward = exploration(node, trial, horizon, rng)
             tail = simulation(trial, horizon-leaf.depth, rng)
             backpropagation(leaf, prefix + reward + tail)
+
+    print(max(root.children, key=lambda a: root.children[a].total / root.children[a].visits))
     return max(root.children, key=lambda a: root.children[a].total / root.children[a].visits)
 
 
