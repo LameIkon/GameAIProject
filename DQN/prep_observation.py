@@ -223,10 +223,10 @@ def get_observation_features(state, ate_previous_turn=False):
         "space_loss_left": directional_space_loss[3],
 
         # Iteration 36 - Post-move escape space
-        #"escape_space_up": post_move_escape_space[0],
-        #"escape_space_right": post_move_escape_space[1],
-        #"escape_space_down": post_move_escape_space[2],
-        #"escape_space_left": post_move_escape_space[3],
+        "escape_space_up": post_move_escape_space[0],
+        "escape_space_right": post_move_escape_space[1],
+        "escape_space_down": post_move_escape_space[2],
+        "escape_space_left": post_move_escape_space[3],
 
     }
     return features
