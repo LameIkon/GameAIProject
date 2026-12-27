@@ -221,7 +221,7 @@ def replay(policy, seed, gif, title):
             action = policy(game)
             # Simulations may consume native random draws: give real play its own seed stream.
             seed_native(real_rng.integers(2**31-1))
-            reward, done, ate= advance(game, action)  # Rule-based opponents
+            reward, done, ate = advance(game, action)  # Rule-based opponents
             apples += ate
             total += reward
             if done:
