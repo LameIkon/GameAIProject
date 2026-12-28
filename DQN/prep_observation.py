@@ -248,5 +248,7 @@ def get_observation_features(state, ate_previous_turn=False):
 
         # Iteration 47
         "opponent_path_distance": opponent_path_distance,
+
+        
     }
     return features

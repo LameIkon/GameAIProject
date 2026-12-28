@@ -38,7 +38,7 @@ BATTLESNAKE_CONFIG = {
 # Game reward values
 REWARDS = {
     "death": -2,
-    "win": 0.0,
+    "win": 2.0,
     "apple": 1.0,
     "step": -0.01,
 
