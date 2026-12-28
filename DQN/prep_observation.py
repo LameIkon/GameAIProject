@@ -260,8 +260,8 @@ def get_observation_features(state, ate_previous_turn=False):
         "opponent_path_distance": opponent_path_distance,
 
         # Iteration 49
-        "opponent_head_x": (opponent_head_x - own_head_x) / (this_board["width"] - 1),
-        "opponent_head_y": (opponent_head_y - own_head_y) / (this_board["height"] - 1),
+        "opponent_head_x": opponent_head_x,
+        "opponent_head_y": opponent_head_y ,
 
         # Iteration 50
         "head_to_head_danger_up": head_to_head_danger[0],

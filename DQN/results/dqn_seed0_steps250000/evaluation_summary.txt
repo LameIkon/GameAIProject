@@ -36,7 +36,7 @@ Threshold_save_agent: 10000
 Threshold_save_increment: 5000
 
 ---------- Evaluation configurations ----------
-Number of games: 1
+Number of games: 100
 Evaluation seed start: 0
 Evaluation turn limit: 3000
 
@@ -110,26 +110,29 @@ body_collision_kill: 0.1
 opponent_killed: 0.1
 
 ========== EVALUATION SUMMARY ==========
-Games: 1
-Wins: 1
-Draws: 0
-Losses: 0
+Games: 100
+Wins: 71
+Draws: 4
+Losses: 25
 
 ---------- Kills statistics ----------
-head collision kills: 0
-body collision kills: 0
+head collision kills: 7
+body collision kills: 14
 
 ---------- Average ----------
-Average turns: 53.00
-Average apples: 4.00
-Average length: 7.00
-Average reward: 5.82
+Average turns: 98.51
+Average apples: 5.93
+Average length: 8.98
+Average reward: 6.11
 
 ---------- Median ----------
-Median turns: 53.00
-Median apples: 4.00
-Median length: 7.00
-Median reward: 5.82
+Median turns: 95.00
+Median apples: 5.50
+Median length: 8.50
+Median reward: 5.46
 
 ---------- Causes of death ----------
-No deaths recorded.
+head-collision: 16 (16.0%)
+snake-self-collision: 8 (8.0%)
+snake-collision: 4 (4.0%)
+wall-collision: 1 (1.0%)
