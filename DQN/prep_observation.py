@@ -141,7 +141,13 @@ def get_observation_features(state, ate_previous_turn=False):
         opponent_path_distance = -1
     else:
         opponent_path_distance  = 1.0 / (1.0 + found_opponent_path_distance)
-        food_reachable = 1.0
+
+    if target_opponent is None:
+        opponent_head_x = 0.0
+        opponent_head_y = 0.0
+    else:
+        opponent_head_x = (target_opponent[0] - own_head_x) / (this_board["width"] - 1)
+        opponent_head_y = (target_opponent[1] - own_head_y) / (this_board["height"] - 1)
 
 
 
@@ -249,6 +255,9 @@ def get_observation_features(state, ate_previous_turn=False):
         # Iteration 47
         "opponent_path_distance": opponent_path_distance,
 
-        
+        # Iteration 49
+        "opponent_head_x": (opponent_head_x - own_head_x) / (this_board["width"] - 1),
+        "opponent_head_y": (opponent_head_y - own_head_y) / (this_board["height"] - 1),
+
     }
     return features
