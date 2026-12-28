@@ -2,6 +2,7 @@
 from contextlib import closing
 import json
 import numpy as np
+import random
 
 from rbagent import move as rb_move
 from dqn_battlesnake import  choose_move as dqn_choose_move
@@ -279,6 +280,9 @@ def rollout_moves(game):
 def replay(policy, seed, gif, title, on_advance=None):
     """Play one native game; policy(game) returns an action. Draw only for playback."""
     from PIL import Image, ImageDraw
+
+    random.seed(seed)
+
     frames, apples, total = [], 0, 0.
     real_rng = np.random.default_rng(seed)
 
