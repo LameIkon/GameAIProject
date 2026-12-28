@@ -41,7 +41,7 @@ Evaluation seed start: 0
 Evaluation turn limit: 3000
 
 ---------- observation features ----------
-Observation feature count: 53
+Observation feature count: 57
 0: own_moves_safe_up
 1: own_moves_safe_right
 2: own_moves_safe_down
@@ -95,6 +95,10 @@ Observation feature count: 53
 50: opponent_path_distance
 51: opponent_head_x
 52: opponent_head_y
+53: head_to_head_danger_up
+54: head_to_head_danger_right
+55: head_to_head_danger_down
+56: head_to_head_danger_left
 
 ---------- Reward values ----------
 death: -2
@@ -106,28 +110,27 @@ body_collision_kill: 0.1
 
 ========== EVALUATION SUMMARY ==========
 Games: 100
-Wins: 67
-Draws: 2
-Losses: 31
+Wins: 77
+Draws: 1
+Losses: 22
 
 ---------- Kills statistics ----------
-head collision kills: 4
-body collision kills: 10
+head collision kills: 12
+body collision kills: 6
 
 ---------- Average ----------
-Average turns: 104.45
-Average apples: 6.17
-Average length: 9.21
-Average reward: 5.88
+Average turns: 85.99
+Average apples: 5.86
+Average length: 8.90
+Average reward: 6.15
 
 ---------- Median ----------
-Median turns: 98.00
-Median apples: 6.00
-Median length: 9.00
-Median reward: 5.93
+Median turns: 79.50
+Median apples: 5.00
+Median length: 8.00
+Median reward: 6.07
 
 ---------- Causes of death ----------
-head-collision: 23 (23.0%)
-snake-self-collision: 6 (6.0%)
-snake-collision: 2 (2.0%)
-wall-collision: 2 (2.0%)
+head-collision: 12 (12.0%)
+snake-collision: 6 (6.0%)
+snake-self-collision: 5 (5.0%)

@@ -81,6 +81,7 @@ def get_observation_features(state, ate_previous_turn=False):
     opponent_predictions = board_calculations.get_opponent_move_options(this_board, own_snake)
     opponent_threats = [None, None, None, None] # Indicate between negative, 0, positive. negative = we are larger, 0 = equal, positive = we are smaller
     opponent_threat_presence = [0.0, 0.0, 0.0, 0.0] # sets to 1 if opponent can enter that space
+    head_to_head_danger = [0.0, 0.0, 0.0, 0.0] # Binary indicator. 1 indicates we will die in this collision
 
     for prediction in opponent_predictions.values():
 
@@ -97,6 +98,9 @@ def get_observation_features(state, ate_previous_turn=False):
 
                 opponent_threat_presence[direction_index] = 1.0 # Opponent head can enter that tile
                 current_threat = opponent_threats[direction_index] # Tile direction
+
+                if opponent_length >= len(own_snake["body"]):
+                    head_to_head_danger[direction_index] = 1.0
 
                 if current_threat is None:
                     opponent_threats[direction_index] = length_difference
@@ -259,5 +263,10 @@ def get_observation_features(state, ate_previous_turn=False):
         "opponent_head_x": (opponent_head_x - own_head_x) / (this_board["width"] - 1),
         "opponent_head_y": (opponent_head_y - own_head_y) / (this_board["height"] - 1),
 
+        # Iteration 50
+        "head_to_head_danger_up": head_to_head_danger[0],
+        "head_to_head_danger_right": head_to_head_danger[1],
+        "head_to_head_danger_down": head_to_head_danger[2],
+        "head_to_head_danger_left": head_to_head_danger[3],
     }
     return features
