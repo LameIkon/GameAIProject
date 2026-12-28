@@ -133,6 +133,8 @@ def advance(game, action, step, sparring_partner):
     is_dead = 0 not in alive_after # Our snake
 
 
+
+    opponent_killed = 0
     head_collision_kills = 0
     body_collision_kills = 0
     if not is_dead:
@@ -140,24 +142,23 @@ def advance(game, action, step, sparring_partner):
             if snake_id == 0: # Skip own snake
                 continue
 
-            """Check head to head collisions"""
+
             # Check if opponents moved towards the same tile as our snake
-            same_destination = (next_snakes_head_position[snake_id] == next_snakes_head_position[0])
-
-            # Who won?
-            opponent_killed = snake_id not in alive_after
-            we_survived = not is_dead
-
-            if same_destination and opponent_killed and we_survived:
-                head_collision_kills += 1 # if we collide with multiple snakes at the same time
-
-            """Check if opponent collided with our body"""
+            same_head_destination = (next_snakes_head_position[snake_id] == next_snakes_head_position[0])
             opponent_hit_body = (next_snakes_head_position[snake_id] in old_own_body)
 
-            if opponent_hit_body and snake_id not in alive_after:
-                body_collision_kills += 1
+            # Who won?
+            opponent_died = snake_id not in alive_after
+            we_survived = not is_dead
 
+            if opponent_died and we_survived:
+                opponent_killed += 1
 
+                if same_head_destination: # Check head to head collisions
+                    head_collision_kills += 1
+
+                elif opponent_hit_body: # Check if opponent collided with our body
+                    body_collision_kills += 1
 
     # What happened? Which conditions were met?
     game_over = game.is_terminal()
@@ -175,7 +176,9 @@ def advance(game, action, step, sparring_partner):
     # combine rewards with some constant factors
     reward += (
             (head_collision_kills * training_config.REWARDS["head_collision_kill"]) +
-            (body_collision_kills * training_config.REWARDS["body_collision_kill"]))
+            (body_collision_kills * training_config.REWARDS["body_collision_kill"]) +
+            (opponent_killed * training_config.REWARDS["opponent_killed"])
+    )
 
 
     return reward, is_dead or game_over, ate_apple, body_collision_kills, head_collision_kills
