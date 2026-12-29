@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 from math import log, sqrt
 from pathlib import Path
 import random
+from timeit import default_timer as timer
 from sys import prefix
 
 from sympy.codegen.ast import none
@@ -169,18 +170,20 @@ def search(game, iterations, rng, horizon=12):
     if iterations < 4 or horizon < 1 or game.is_terminal():
         raise ValueError("Search needs a live board, at least four iterations and a positive horizon.")
     root = Node()
+    t1 = timer()
     for _ in range(iterations):
         with closing(game.get_copy()) as trial:
             node, prefix = selection(root, trial, horizon)
             leaf, reward = exploration(node, trial, horizon, rng)
             tail = simulation(trial, horizon-leaf.depth, rng)
             backpropagation(leaf, prefix + reward + tail)
-    return max(root.children, key=lambda a: root.children[a].total / root.children[a].visits)
+    execution_time = (timer() - t1) * 1000
+    return max(root.children, key=lambda a: root.children[a].total / root.children[a].visits), execution_time
 
 
 def battlesnake_move(state, iterations, rng, horizon=12):
     with closing(from_battlesnake(state)) as game:
-        return MOVES[search(game, iterations, rng, horizon)]
+        return MOVES[search(game, iterations, rng, horizon)[0]]
 
 
 if __name__ == "__main__":
@@ -206,7 +209,7 @@ if __name__ == "__main__":
 
     if args.mode == "hisss":
         path = Path("results")/f"mcts_seed{args.seed}_iter{args.iterations}.gif"
-        replay(lambda game: search(game, args.iterations, rng), args.seed, path,
+        replay(lambda game: search(game, args.iterations, rng)[0], args.seed, path,
                f"MCTS: {args.iterations} simulations per move")
     else:
         serve(lambda state: battlesnake_move(state, args.iterations, rng), args.port)

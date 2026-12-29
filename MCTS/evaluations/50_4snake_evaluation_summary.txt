@@ -1,0 +1,56 @@
+
+========== CONFIGURATION ==========
+
+---------- HISSS configurations ----------
+w: 11
+h: 11
+num_players: 4
+min_food: 1
+food_spawn_chance: 0
+all_actions_legal: True
+Blackout_mode: False
+Blackout_view_radius: 1
+
+---------- Evaluation configurations ----------
+Number of games: 5
+Evaluation seed start: 0
+Evaluation turn limit: 3000
+
+---------- observation features ----------
+
+---------- Reward values ----------
+death: -2
+win: 0.0
+apple: 1.0
+step: -0.01
+head_collision_kill: 0.5
+body_collision_kill: 0.1
+
+========== EVALUATION SUMMARY ==========
+Iteration Runs: 50
+Games per run: 5
+Wins: 103
+Draws: 1
+Losses: 146
+
+---------- Kills statistics ----------
+head collision kills: 0
+body collision kills: 0
+
+---------- Average ----------
+Average turns: 94.98
+Average apples: 2.76
+Average length: 5.76
+Average reward: 0.67
+
+---------- Median ----------
+Median turns: 91.00
+Median apples: 2.00
+Median length: 5.00
+Median reward: 0.52
+
+---------- Causes of death ----------
+wall-collision: 73 (29.2%)
+snake-self-collision: 65 (26.0%)
+head-collision: 8 (3.2%)
+out-of-health: 1 (0.4%)

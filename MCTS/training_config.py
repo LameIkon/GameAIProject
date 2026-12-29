@@ -2,17 +2,18 @@
 SEED = 0
 
 # Evaluation configuration
-EVALUATION_GAMES = 5
+EVALUATION_GAMES = 50
 EVALUATION_TURN_LIMIT = 3000
 EVALUATION_SEED_START = 0
 
 
 # Blackout Mode
-BLACKOUT_MODE = False
-BLACKOUT_VIEW_RADIUS = 1
+BLACKOUT_MODE = True
+BLACKOUT_VIEW_RADIUS = 5
 
 # Iterations for MCTS
-NUMBER_OF_ITERATIONS = 8
+NUMBER_OF_ITERATIONS = 16 # How many iterations the evaluation will look at.
+STARTING_ITERATION = 4 # Cannot be lower than 4.
 
 # HISSS settings
 BATTLESNAKE_CONFIG = {

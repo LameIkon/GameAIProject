@@ -14,103 +14,153 @@ import training_config
 
 def evaluate_model(nr_runs=training_config.EVALUATION_GAMES, seed_start=training_config.EVALUATION_SEED_START, output_file=None):
 
-
     results = []
+    run_average_results = []
 
     wins = 0
     draws = 0
     losses = 0
 
+    iteration = training_config.STARTING_ITERATION
 
-    for i in range(nr_runs):
-        seed = seed_start + i
-        random.seed(seed)  # Match rule-based opponents' tie breaking across runs.
-        total = 0.0
-        apples_eaten = 0
-        turns = 0
-        head_to_head_wins = 0
-        body_collision_kills = 0
+    for j in range(training_config.NUMBER_OF_ITERATIONS):
 
-        outcome = "turn_limit"
-        final_length = None
+        # Variables for the average run
+        amount_of_apples_eaten = 0.0
+        amount_of_turns = 0.0
+        amount_of_games = 0.0
+        amount_of_rewards = 0.0
+        run_max_execution_time = 0.0
+        amount_of_wins = 0.0
+        amount_of_losses = 0.0
+        amount_of_draws = 0.0
 
-        real_rng = np.random.default_rng(seed)
+        for i in range(nr_runs):
+            seed = seed_start + i
+            random.seed(seed)  # Match rule-based opponents' tie breaking across runs.
+            total = 0.0
+            apples_eaten = 0
+            turns = 0
+            head_to_head_wins = 0
+            body_collision_kills = 0
+            outcome = "turn_limit"
+            final_length = None
 
-        with closing(new_game(seed)) as game:
-            for turn in range(training_config.EVALUATION_TURN_LIMIT + 1):
+            real_rng = np.random.default_rng(seed)
 
-                if training_config.BLACKOUT_MODE:
-                    view_radius = training_config.BLACKOUT_VIEW_RADIUS
-                else:
-                    view_radius = None
+            max_execution_time = 0
 
+            with closing(new_game(seed)) as game:
+                for turn in range(training_config.EVALUATION_TURN_LIMIT + 1):
 
-                state = board(game, view_radius)
-
-                if not state["board"]["snakes"]:
-                    break
-
-                if turn == training_config.EVALUATION_TURN_LIMIT:
-                    break
-
-                action = search(game, training_config.NUMBER_OF_ITERATIONS, random.Random(training_config.SEED))
-
-                seed_native(real_rng.integers(2**31 - 1))
-
-                reward, done, ate = advance(game, action)
-
-                total += reward
-                apples_eaten += int(ate)
-
-                turns = game.turns_played
-
-                if done:
-                    alive = game.players_alive()
-
-                    if game.num_players_alive() == 0:
-                        outcome = "draw"
-                        draws += 1
-                    elif 0 in alive and game.num_players_alive() == 1:
-                        outcome = "win"
-                        wins += 1
+                    if training_config.BLACKOUT_MODE:
+                        view_radius = training_config.BLACKOUT_VIEW_RADIUS
                     else:
-                        outcome = "loss"
-                        losses += 1
+                        view_radius = None
 
-                    break
+                    state = board(game, view_radius)
 
-            final_state = board(game)
-            you = final_state.get("you", {})
+                    if not state["board"]["snakes"]:
+                        break
 
-            elimination = you.get("elimination") or {}
-            cause_of_death = elimination.get("cause", "survived")
-            elimination_turn = elimination.get("turn")
-            final_length = you.get("length")
+                    if turn == training_config.EVALUATION_TURN_LIMIT:
+                        break
 
-            if outcome == "turn_limit":
-                draws += 1
+                    action, execution_time = search(game, iteration, real_rng)
 
-        results.append({
-            "game": i + 1,
-            "seed": seed,
-            "turns": turns,
-            "apples_eaten": apples_eaten,
-            "total_reward": round(total, 3),
-            "final_length": final_length,
-            "cause_of_death": cause_of_death,
-            "elimination_turn": elimination_turn,
-            "head_collision_kills": head_to_head_wins,
-            "body_collision_kills": body_collision_kills,
-            "outcome": outcome,
+                    if execution_time > max_execution_time:
+                        max_execution_time = execution_time
+
+                    seed_native(real_rng.integers(2**31 - 1))
+
+                    reward, done, ate = advance(game, action)
+
+                    total += reward
+                    apples_eaten += int(ate)
+
+                    turns = game.turns_played
+
+                    if done:
+                        alive = game.players_alive()
+
+                        if game.num_players_alive() == 0:
+                            outcome = "draw"
+                            draws += 1
+                        elif 0 in alive and game.num_players_alive() == 1:
+                            outcome = "win"
+                            wins += 1
+                        else:
+                            outcome = "loss"
+                            losses += 1
+
+                        break
+
+                final_state = board(game)
+                you = final_state.get("you", {})
+
+                elimination = you.get("elimination") or {}
+                cause_of_death = elimination.get("cause", "survived")
+                elimination_turn = elimination.get("turn")
+                final_length = you.get("length")
+
+                if outcome == "turn_limit":
+                    draws += 1
+
+            results.append({
+                "game": i + 1,
+                "seed": seed,
+                "iterations": iteration,
+                "max execution time": max_execution_time,
+                "turns": turns,
+                "apples_eaten": apples_eaten,
+                "total_reward": round(total, 3),
+                "final_length": final_length,
+                "cause_of_death": cause_of_death,
+                "elimination_turn": elimination_turn,
+                "head_collision_kills": head_to_head_wins,
+                "body_collision_kills": body_collision_kills,
+                "outcome": outcome,
+            })
+
+            amount_of_apples_eaten += apples_eaten
+            amount_of_turns += turns
+            amount_of_games += 1
+            amount_of_rewards += total
+
+            if max_execution_time > run_max_execution_time:
+                run_max_execution_time = max_execution_time
+
+            if outcome == "win":
+                amount_of_wins += 1
+            elif outcome == "loss":
+                amount_of_losses += 1
+            else:
+                amount_of_draws += 1
+
+
+            print(
+                f"Run {j + 1}/{training_config.NUMBER_OF_ITERATIONS} "
+                f"Game {i + 1}/{nr_runs}: "
+                f"{outcome}, {turns} turns, "
+                f"{iteration} iteration, "
+                f"{apples_eaten} apples, "
+                f"reward {total:.2f}, "
+                f"max execution time: {max_execution_time}, "
+                f"cause of death {cause_of_death}"
+            )
+
+        run_average_results.append({
+            "iteration": iteration,
+            "average_apples": round(amount_of_apples_eaten / amount_of_games, 3),
+            "average_turns": round(amount_of_turns / amount_of_games, 3),
+            "average_reward": round(amount_of_rewards / amount_of_games, 3),
+            "max_execution_time": round(run_max_execution_time),
+            "average_wins": round(amount_of_wins / amount_of_games, 2),
+            "average_losses": round(amount_of_losses / amount_of_games, 2),
+            "average_draws": round(amount_of_draws / amount_of_games, 2),
         })
 
-        print(
-            f"Game {i + 1}/{nr_runs}: "
-            f"{outcome}, {turns} turns, "
-            f"{apples_eaten} apples, "
-            f"reward {total:.2f}, "
-            f"cause of death {cause_of_death}"
-        )
+        iteration += 1 # Increment the iterations at the end of the loop.
 
     # values
     turns = [result["turns"] for result in results]
@@ -118,15 +168,27 @@ def evaluate_model(nr_runs=training_config.EVALUATION_GAMES, seed_start=training
     length = [result["final_length"] for result in results]
     rewards = [result["total_reward"] for result in results]
 
+    output_file = "evaluation.csv"
+    average_output_file = "average_results.csv"
 
-    output_file = Path(output_file)
-    output_file.parent.mkdir(parents=True, exist_ok=True)
+    dir_path = "C:\\Users\\Troels\\UNI\\Master\\FirstSemester\\GameAI\\GameAIProject\\MCTS\\evaluations"
+
+    output_path = Path(dir_path, output_file)
+    average_output_path = Path(dir_path, average_output_file)
+
+    # output_file = Path(output_file)
+    # output_path.parent.mkdir(parents=True, exist_ok=True) # Does this do anything?
 
     # Save game results to CSV
-    with open(output_file, "w", newline="", encoding="utf-8") as file:
+    with open(output_path, "w", newline="", encoding="utf-8") as file:
         writer = csv.DictWriter(file, fieldnames=results[0].keys())
         writer.writeheader()
         writer.writerows(results)
+
+    with open(average_output_path, "w", newline="", encoding="utf-8") as file:
+        writer = csv.DictWriter(file, fieldnames=run_average_results[0].keys())
+        writer.writeheader()
+        writer.writerows(run_average_results)
 
     # Build evaluation summary
     summary = []
@@ -152,7 +214,8 @@ def evaluate_model(nr_runs=training_config.EVALUATION_GAMES, seed_start=training
         summary.append(f"{reward_name}: {reward_value}")
 
     summary.append("\n========== EVALUATION SUMMARY ==========")
-    summary.append(f"Games: {nr_runs}")
+    summary.append(f"Iteration Runs: {training_config.NUMBER_OF_ITERATIONS}")
+    summary.append(f"Games per run: {nr_runs}")
     summary.append(f"Wins: {wins}")
     summary.append(f"Draws: {draws}")
     summary.append(f"Losses: {losses}")
@@ -187,7 +250,7 @@ def evaluate_model(nr_runs=training_config.EVALUATION_GAMES, seed_start=training
 
     if death_causes:
         for cause, count in death_causes.most_common():
-            summary.append(f"{cause}: {count} ({count / nr_runs * 100:.1f}%)")
+            summary.append(f"{cause}: {count} ({count / (nr_runs * training_config.NUMBER_OF_ITERATIONS) * 100:.1f}%)")
     else:
         summary.append("No deaths recorded.")
 
@@ -224,7 +287,7 @@ def evaluate_model(nr_runs=training_config.EVALUATION_GAMES, seed_start=training
     print("\n".join(console_summary))
 
     # Save summary next to the CSV file
-    summary_file = output_file.parent / "evaluation_summary.txt"
+    summary_file = output_path.parent / "evaluation_summary.txt"
     summary_file.write_text(summary_text, encoding="utf-8")
 
     print(f"\nSaved game results to: {output_file}")
@@ -235,11 +298,11 @@ def evaluate_model(nr_runs=training_config.EVALUATION_GAMES, seed_start=training
 
 def replay_model(model_path, seed):
     def greedy(game):
-        return  search(game, training_config.NUMBER_OF_ITERATIONS, random.Random(training_config.SEED))
+        return  search(game, training_config.NUMBER_OF_ITERATIONS, random.Random(training_config.SEED)[0])
 
     path = Path("evaluations") / f"mcts_seed{training_config.SEED}_iter{training_config.NUMBER_OF_ITERATIONS}.gif"
-    replay(lambda game: search(game, training_config.NUMBER_OF_ITERATIONS, random.Random(training_config.SEED))
-           , training_config.SEED, path, f"MCTS: {training_config.NUMBER_OF_ITERATIONS} simulations per move"))
+    replay(lambda game: search(game, training_config.NUMBER_OF_ITERATIONS, random.Random(training_config.SEED)[0]),
+           training_config.SEED, path, f"MCTS: {training_config.NUMBER_OF_ITERATIONS} simulations per move")
 
 
 

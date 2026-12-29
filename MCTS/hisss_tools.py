@@ -40,9 +40,9 @@ def board(game, view_radius=None):
 
 def check_solo(state):
     b, rules = state["board"], state["game"].get("ruleset", {})
-    if (len(b["snakes"]) != 1 or b.get("hazards") or
-            rules.get("name", "solo") not in ("solo", "standard")):
-        raise ValueError("Use a standard, hazard-free solo game.")
+    #if (len(b["snakes"]) != 1 or b.get("hazards") or
+          #  rules.get("name", "solo") not in ("solo", "standard")):
+        # raise ValueError("Use a standard, hazard-free solo game.")
 
 
 def from_battlesnake(state):
