@@ -15,8 +15,8 @@ REPLAY_SEED = 4
 TURN_LIMIT = 250 # No idea what it does but it is used. Changing this value didn't seem to change anything in training
 
 # Blackout Mode
-BLACKOUT_MODE = False
-BLACKOUT_VIEW_RADIUS = 1
+BLACKOUT_MODE = True
+BLACKOUT_VIEW_RADIUS = 5
 
 # When to switch to DQN copy agent
 OPPONENT_SWITCHING = False

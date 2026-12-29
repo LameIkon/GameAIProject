@@ -13,8 +13,8 @@ num_players: 4
 min_food: 1
 food_spawn_chance: 0
 all_actions_legal: True
-Blackout_mode: False
-Blackout_view_radius: 1
+Blackout_mode: True
+Blackout_view_radius: 5
 
 ---------- DQN parameters ----------
 device: cpu
@@ -36,12 +36,12 @@ Threshold_save_agent: 10000
 Threshold_save_increment: 5000
 
 ---------- Evaluation configurations ----------
-Number of games: 1
+Number of games: 10
 Evaluation seed start: 0
 Evaluation turn limit: 3000
 
 ---------- observation features ----------
-Observation feature count: 50
+Observation feature count: 58
 0: own_moves_safe_up
 1: own_moves_safe_right
 2: own_moves_safe_down
@@ -92,36 +92,46 @@ Observation feature count: 50
 47: opponent_path_right
 48: opponent_path_down
 49: opponent_path_left
+50: opponent_path_distance
+51: opponent_head_x
+52: opponent_head_y
+53: head_to_head_danger_up
+54: head_to_head_danger_right
+55: head_to_head_danger_down
+56: head_to_head_danger_left
+57: food_race_advantage
 
 ---------- Reward values ----------
 death: -2
-win: 0.0
+win: 2.0
 apple: 1.0
 step: -0.01
 head_collision_kill: 0.5
 body_collision_kill: 0.1
+opponent_killed: 0.1
 
 ========== EVALUATION SUMMARY ==========
-Games: 1
+Games: 10
 Wins: 0
 Draws: 0
-Losses: 1
+Losses: 10
 
 ---------- Kills statistics ----------
 head collision kills: 0
 body collision kills: 0
 
 ---------- Average ----------
-Average turns: 5.00
-Average apples: 0.00
-Average length: 3.00
-Average reward: -2.04
+Average turns: 12.60
+Average apples: 0.10
+Average length: 3.10
+Average reward: -1.90
 
 ---------- Median ----------
-Median turns: 5.00
+Median turns: 13.00
 Median apples: 0.00
 Median length: 3.00
-Median reward: -2.04
+Median reward: -1.98
 
 ---------- Causes of death ----------
-head-collision: 1 (100.0%)
+wall-collision: 9 (90.0%)
+snake-self-collision: 1 (10.0%)
