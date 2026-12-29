@@ -289,6 +289,10 @@ def path_finding_algorithm(board, own_snake, target, ate_previous_turn):
             own_blocked, opponent_blocked = get_blocked_positions(board, own_snake, next_position, ate_previous_turn)
             blocked_spaces = own_blocked | opponent_blocked
 
+
+            # Always consider the target free, so remove it from blocked if it were, eg. enemy head
+            blocked_spaces.discard(target)
+
             # Check obstacles
             if next_position in blocked_spaces:
                 continue
@@ -317,6 +321,8 @@ def get_blocked_positions(board, selected_snake, next_head_destination, ate_prev
     Returns all obstacle positions on board.
     The Selected snake's tail is excluded if it does not eat an apple the next turn
      """
+
+
 
     # Food Positions
     food_positions = get_food_positions(board)
