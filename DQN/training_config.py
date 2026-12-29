@@ -15,7 +15,7 @@ REPLAY_SEED = 4
 TURN_LIMIT = 250 # No idea what it does but it is used. Changing this value didn't seem to change anything in training
 
 # Blackout Mode
-BLACKOUT_MODE = True
+BLACKOUT_MODE = False
 BLACKOUT_VIEW_RADIUS = 5
 
 # When to switch to DQN copy agent
@@ -37,14 +37,14 @@ BATTLESNAKE_CONFIG = {
 
 # Game reward values
 REWARDS = {
-    "death": -2,
-    "win": 2.0,
-    "apple": 1.0,
+    "death": -1,
+    "win": 1,
+    "apple": 0.6,
     "step": -0.01,
 
     # Additional Rewarding factor
-    "head_collision_kill": 0.5,
-    "body_collision_kill": 0.1,
+    "head_collision_kill": 0.9,
+    "body_collision_kill": 0.4,
     "opponent_killed": 0.1
 }
 

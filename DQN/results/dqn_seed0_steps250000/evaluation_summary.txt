@@ -13,7 +13,7 @@ num_players: 4
 min_food: 1
 food_spawn_chance: 0
 all_actions_legal: True
-Blackout_mode: True
+Blackout_mode: False
 Blackout_view_radius: 5
 
 ---------- DQN parameters ----------
@@ -104,37 +104,37 @@ Observation feature count: 58
 ---------- Reward values ----------
 death: -2
 win: 2.0
-apple: 1.0
+apple: 0.6
 step: -0.01
-head_collision_kill: 0.5
-body_collision_kill: 0.1
+head_collision_kill: 1
+body_collision_kill: 0.4
 opponent_killed: 0.1
 
 ========== EVALUATION SUMMARY ==========
 Games: 1000
-Wins: 665
-Draws: 23
-Losses: 312
+Wins: 686
+Draws: 15
+Losses: 299
 
 ---------- Kills statistics ----------
-head collision kills: 17
-body collision kills: 80
+head collision kills: 57
+body collision kills: 61
 
 ---------- Average ----------
-Average turns: 109.39
-Average apples: 5.76
-Average length: 8.83
-Average reward: 5.63
+Average turns: 96.10
+Average apples: 5.36
+Average length: 8.38
+Average reward: 3.38
 
 ---------- Median ----------
-Median turns: 106.00
+Median turns: 93.50
 Median apples: 5.00
-Median length: 9.00
-Median reward: 5.67
+Median length: 8.00
+Median reward: 3.92
 
 ---------- Causes of death ----------
-head-collision: 210 (21.0%)
-snake-self-collision: 74 (7.4%)
-snake-collision: 28 (2.8%)
-wall-collision: 14 (1.4%)
-out-of-health: 9 (0.9%)
+head-collision: 203 (20.3%)
+snake-self-collision: 58 (5.8%)
+snake-collision: 43 (4.3%)
+out-of-health: 6 (0.6%)
+wall-collision: 4 (0.4%)

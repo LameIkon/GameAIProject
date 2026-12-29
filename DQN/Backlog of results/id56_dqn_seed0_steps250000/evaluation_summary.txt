@@ -1,0 +1,140 @@
+
+========== CONFIGURATION ==========
+Model ID: dqn_seed0_steps250000
+Model path: results\dqn_seed0_steps250000\dqn.zip
+Sparring model ID: sparring_dqn
+Sparring model path: results\dqn_seed0_steps250000\sparring_dqn.zip
+Turn Limit: 250
+
+---------- HISSS configurations ----------
+w: 11
+h: 11
+num_players: 4
+min_food: 1
+food_spawn_chance: 0
+all_actions_legal: True
+Blackout_mode: False
+Blackout_view_radius: 5
+
+---------- DQN parameters ----------
+device: cpu
+learning_rate: 0.0001
+buffer_size: 1000000
+learning_starts: 256
+gamma: 0.99
+train_freq: 4
+target_update_interval: 10000
+exploration_initial_eps: 1.0
+exploration_final_eps: 0.15
+policy_kwargs: {'net_arch': [32, 32]}
+
+---------- Training configurations ----------
+Training Steps: 250000
+Training Seed: 0
+opponent_switching: False
+Threshold_save_agent: 10000
+Threshold_save_increment: 5000
+
+---------- Evaluation configurations ----------
+Number of games: 1000
+Evaluation seed start: 0
+Evaluation turn limit: 3000
+
+---------- observation features ----------
+Observation feature count: 58
+0: own_moves_safe_up
+1: own_moves_safe_right
+2: own_moves_safe_down
+3: own_moves_safe_left
+4: food_direction_x
+5: food_direction_y
+6: health
+7: directional_space_up
+8: directional_space_right
+9: directional_space_down
+10: directional_space_left
+11: own_snake_length
+12: wall_distance_left
+13: wall_distance_right
+14: wall_distance_down
+15: wall_distance_up
+16: directional_space_ratio_up
+17: directional_space_ratio_right
+18: directional_space_ratio_down
+19: directional_space_ratio_left
+20: food_health_margin
+21: opponent_threat_up
+22: opponent_threat_right
+23: opponent_threat_down
+24: opponent_threat_left
+25: opponent_threat_presence_up
+26: opponent_threat_presence_right
+27: opponent_threat_presence_down
+28: opponent_threat_presence_left
+29: opponents_alive
+30: food_path_up
+31: food_path_right
+32: food_path_down
+33: food_path_left
+34: wall_proximity_left
+35: wall_proximity_right
+36: wall_proximity_down
+37: wall_proximity_up
+38: space_loss_up
+39: space_loss_right
+40: space_loss_down
+41: space_loss_left
+42: escape_space_up
+43: escape_space_right
+44: escape_space_down
+45: escape_space_left
+46: opponent_path_up
+47: opponent_path_right
+48: opponent_path_down
+49: opponent_path_left
+50: opponent_path_distance
+51: opponent_head_x
+52: opponent_head_y
+53: head_to_head_danger_up
+54: head_to_head_danger_right
+55: head_to_head_danger_down
+56: head_to_head_danger_left
+57: food_race_advantage
+
+---------- Reward values ----------
+death: -2
+win: 2.0
+apple: 0.6
+step: -0.01
+head_collision_kill: 1
+body_collision_kill: 0.4
+opponent_killed: 0.1
+
+========== EVALUATION SUMMARY ==========
+Games: 1000
+Wins: 686
+Draws: 15
+Losses: 299
+
+---------- Kills statistics ----------
+head collision kills: 57
+body collision kills: 61
+
+---------- Average ----------
+Average turns: 96.10
+Average apples: 5.36
+Average length: 8.38
+Average reward: 3.38
+
+---------- Median ----------
+Median turns: 93.50
+Median apples: 5.00
+Median length: 8.00
+Median reward: 3.92
+
+---------- Causes of death ----------
+head-collision: 203 (20.3%)
+snake-self-collision: 58 (5.8%)
+snake-collision: 43 (4.3%)
+out-of-health: 6 (0.6%)
+wall-collision: 4 (0.4%)
