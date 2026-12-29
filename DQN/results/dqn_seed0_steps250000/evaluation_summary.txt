@@ -102,39 +102,39 @@ Observation feature count: 58
 57: food_race_advantage
 
 ---------- Reward values ----------
-death: -2
-win: 2.0
+death: -1
+win: 1
 apple: 0.6
 step: -0.01
-head_collision_kill: 1
-body_collision_kill: 0.4
-opponent_killed: 0.1
+head_collision_kill: 0.9
+body_collision_kill: 0.6
+opponent_killed: 0.5
 
 ========== EVALUATION SUMMARY ==========
 Games: 1000
-Wins: 686
-Draws: 15
-Losses: 299
+Wins: 694
+Draws: 11
+Losses: 295
 
 ---------- Kills statistics ----------
-head collision kills: 57
-body collision kills: 61
+head collision kills: 15
+body collision kills: 86
 
 ---------- Average ----------
-Average turns: 96.10
-Average apples: 5.36
-Average length: 8.38
-Average reward: 3.38
+Average turns: 106.93
+Average apples: 4.91
+Average length: 7.96
+Average reward: 3.68
 
 ---------- Median ----------
-Median turns: 93.50
+Median turns: 103.00
 Median apples: 5.00
 Median length: 8.00
-Median reward: 3.92
+Median reward: 3.79
 
 ---------- Causes of death ----------
-head-collision: 203 (20.3%)
-snake-self-collision: 58 (5.8%)
-snake-collision: 43 (4.3%)
-out-of-health: 6 (0.6%)
-wall-collision: 4 (0.4%)
+head-collision: 181 (18.1%)
+snake-self-collision: 90 (9.0%)
+snake-collision: 20 (2.0%)
+out-of-health: 13 (1.3%)
+wall-collision: 2 (0.2%)
