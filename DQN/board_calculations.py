@@ -230,6 +230,38 @@ def find_nearest_opponent_path(board, own_snake, ate_previous_turn):
         return None, None, None
 
     return best_direction, best_distance, nearest_opponent
+def calculate_food_race_advantage(board, own_snake):
+    _, own_distance, target_food = find_nearest_food_path(board, own_snake, False)
+
+    if own_distance is None:
+        return 0.0
+
+    opponent_distances = []
+
+    # Calculate each opponent's distance to the same food
+    for opponent in board["snakes"]:
+        if opponent["id"] == own_snake["id"]:
+            continue
+
+        _, distance = path_finding_algorithm(board, opponent, target_food, False)
+
+        if distance is not None:
+            opponent_distances.append(distance)
+
+    # No opponent can reach the food
+    if not opponent_distances:
+        return 1.0
+
+    nearest_opponent_distance = min(opponent_distances)
+
+    # Positive = we are closer
+    # Negative = opponent is closer
+    max_distance = board["width"] + board["height"]
+
+    advantage = (nearest_opponent_distance - own_distance) / max_distance
+
+    return max(-1.0, min(1.0, advantage))
+
 
 """Helper methods for reusable code"""
 

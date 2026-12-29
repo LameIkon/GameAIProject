@@ -153,6 +153,7 @@ def get_observation_features(state, ate_previous_turn=False):
         opponent_head_x = (target_opponent[0] - own_head_x) / (this_board["width"] - 1)
         opponent_head_y = (target_opponent[1] - own_head_y) / (this_board["height"] - 1)
 
+    food_race_advantage = board_calculations.calculate_food_race_advantage(this_board, own_snake)
 
 
     # REMEMBER new features must get added as last element. It acts like a queue for evaluation. Iteration number says what iteration it got introduced
@@ -268,5 +269,8 @@ def get_observation_features(state, ate_previous_turn=False):
         "head_to_head_danger_right": head_to_head_danger[1],
         "head_to_head_danger_down": head_to_head_danger[2],
         "head_to_head_danger_left": head_to_head_danger[3],
+
+        # Iteration 54
+        "food_race_advantage": food_race_advantage,
     }
     return features
