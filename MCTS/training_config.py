@@ -31,7 +31,7 @@ REWARDS = {
     "death": -2,
     "win": 0.0,
     "apple": 1.0,
-    "step": -0.01,
+    "step": 0.01,
 
     # Additional Rewarding factor
     "head_collision_kill": 0.5,
