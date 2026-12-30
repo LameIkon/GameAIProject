@@ -31,7 +31,7 @@ policy_kwargs: {'net_arch': [32, 32]}
 ---------- Training configurations ----------
 Training Steps: 250000
 Training Seed: 0
-opponent_switching: False
+opponent_switching: True
 Threshold_save_agent: 10000
 Threshold_save_increment: 5000
 
@@ -102,7 +102,7 @@ Observation feature count: 58
 57: food_race_advantage
 
 ---------- Reward values ----------
-death: -1
+death: -5
 win: 1
 apple: 0.6
 step: -0.01
@@ -112,29 +112,28 @@ opponent_killed: 0.5
 
 ========== EVALUATION SUMMARY ==========
 Games: 1000
-Wins: 694
-Draws: 11
-Losses: 295
+Wins: 543
+Draws: 17
+Losses: 440
 
 ---------- Kills statistics ----------
-head collision kills: 15
-body collision kills: 86
+head collision kills: 77
+body collision kills: 61
 
 ---------- Average ----------
-Average turns: 106.93
-Average apples: 4.91
-Average length: 7.96
-Average reward: 3.68
+Average turns: 91.31
+Average apples: 3.92
+Average length: 7.07
+Average reward: 1.00
 
 ---------- Median ----------
-Median turns: 103.00
-Median apples: 5.00
-Median length: 8.00
-Median reward: 3.79
+Median turns: 87.50
+Median apples: 3.00
+Median length: 6.00
+Median reward: 2.71
 
 ---------- Causes of death ----------
-head-collision: 181 (18.1%)
-snake-self-collision: 90 (9.0%)
-snake-collision: 20 (2.0%)
-out-of-health: 13 (1.3%)
-wall-collision: 2 (0.2%)
+head-collision: 339 (33.9%)
+out-of-health: 63 (6.3%)
+snake-self-collision: 41 (4.1%)
+snake-collision: 14 (1.4%)

@@ -19,7 +19,7 @@ BLACKOUT_MODE = False
 BLACKOUT_VIEW_RADIUS = 5
 
 # When to switch to DQN copy agent
-OPPONENT_SWITCHING = False
+OPPONENT_SWITCHING = True
 THRESHOLD_STEPS_BEFORE_SWITCHING = 100000
 THRESHOLD_SAVE_AGENT = 10000  # when we want to save copy of dqn agent
 THRESHOLD_SAVE_INCREMENT = 5000  # subsequent threshold for getting a new agent
@@ -37,7 +37,7 @@ BATTLESNAKE_CONFIG = {
 
 # Game reward values
 REWARDS = {
-    "death": -1,
+    "death": -5,
     "win": 1,
     "apple": 0.6,
     "step": -0.01,
