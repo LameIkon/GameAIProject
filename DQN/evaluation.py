@@ -128,7 +128,7 @@ def evaluate_model(model_path, sparring_path=None, nr_runs=training_config.EVALU
 
                 seed_native(real_rng.integers(2**31 - 1))
 
-                reward, done, ate, body_kills, head_kills = advance(game, action, 1, sparring_partner)
+                reward, done, ate, body_kills, head_kills = advance(game, action, training_config.EVALUATION_OPPONENT, sparring_partner)
                 ate_previous_turn = bool(ate)
 
                 total += reward

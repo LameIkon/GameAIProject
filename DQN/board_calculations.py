@@ -230,8 +230,8 @@ def find_nearest_opponent_path(board, own_snake, ate_previous_turn):
         return None, None, None
 
     return best_direction, best_distance, nearest_opponent
-def calculate_food_race_advantage(board, own_snake):
-    _, own_distance, target_food = find_nearest_food_path(board, own_snake, False)
+def calculate_food_race_advantage(board, own_snake, ate_previous_turn):
+    _, own_distance, target_food = find_nearest_food_path(board, own_snake, ate_previous_turn)
 
     if own_distance is None:
         return 0.0

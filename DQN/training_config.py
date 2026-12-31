@@ -6,6 +6,7 @@ TRAINING_SEED = 0
 EVALUATION_GAMES = 1000
 EVALUATION_TURN_LIMIT = 3000
 EVALUATION_SEED_START = 0
+EVALUATION_OPPONENT = 1 # It needs to be greater than THRESHOLD_STEPS_BEFORE_SWITCHING
 
 # Replay - used only on already existing models
 REPLAY_ENABLED = True
@@ -37,15 +38,15 @@ BATTLESNAKE_CONFIG = {
 
 # Game reward values
 REWARDS = {
-    "death": -5,
-    "win": 1,
+    "death": -2,
+    "win": 2,
     "apple": 0.6,
     "step": -0.01,
 
     # Additional Rewarding factor
-    "head_collision_kill": 0.9,
-    "body_collision_kill": 0.6,
-    "opponent_killed": 0.5
+    "head_collision_kill": 0.5,
+    "body_collision_kill": 0.3,
+    "opponent_killed": 0.1
 }
 
 # just if opponents die

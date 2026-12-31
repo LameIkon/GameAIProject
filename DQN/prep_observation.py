@@ -153,7 +153,7 @@ def get_observation_features(state, ate_previous_turn=False):
         opponent_head_x = (target_opponent[0] - own_head_x) / (this_board["width"] - 1)
         opponent_head_y = (target_opponent[1] - own_head_y) / (this_board["height"] - 1)
 
-    food_race_advantage = board_calculations.calculate_food_race_advantage(this_board, own_snake)
+    food_race_advantage = board_calculations.calculate_food_race_advantage(this_board, own_snake, ate_previous_turn)
 
 
     # REMEMBER new features must get added as last element. It acts like a queue for evaluation. Iteration number says what iteration it got introduced
