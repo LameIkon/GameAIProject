@@ -1,5 +1,5 @@
 # Training configuration
-TRAINING_STEPS = 250000
+TRAINING_STEPS = 1000000
 TRAINING_SEED = 0
 
 # Evaluation configuration
@@ -38,15 +38,15 @@ BATTLESNAKE_CONFIG = {
 
 # Game reward values
 REWARDS = {
-    "death": -2,
-    "win": 2,
+    "death": -5,
+    "win": 1,
     "apple": 0.6,
     "step": -0.01,
 
     # Additional Rewarding factor
-    "head_collision_kill": 0.5,
-    "body_collision_kill": 0.3,
-    "opponent_killed": 0.1
+    "head_collision_kill": 0.9,
+    "body_collision_kill": 0.6,
+    "opponent_killed": 0
 }
 
 # just if opponents die
