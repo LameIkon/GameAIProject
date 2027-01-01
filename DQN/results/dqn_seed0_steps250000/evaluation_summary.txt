@@ -32,7 +32,7 @@ policy_kwargs: {'net_arch': [32, 32]}
 Training Steps: 250000
 Training Seed: 0
 opponent_switching: True
-Threshold_save_agent: 10000
+Threshold_save_agent: 90000
 Threshold_save_increment: 5000
 
 ---------- Evaluation configurations ----------
@@ -108,32 +108,33 @@ apple: 0.6
 step: -0.01
 head_collision_kill: 0.9
 body_collision_kill: 0.6
-opponent_killed: 0
+opponent_killed: 0.9
 
 ========== EVALUATION SUMMARY ==========
 Games: 1000
-Wins: 666
+Wins: 493
 Draws: 19
-Losses: 315
+Losses: 488
 
 ---------- Kills statistics ----------
-head collision kills: 51
-body collision kills: 101
+head collision kills: 13
+body collision kills: 45
 
 ---------- Average ----------
-Average turns: 99.48
-Average apples: 4.55
-Average length: 7.61
-Average reward: 0.88
+Average turns: 95.20
+Average apples: 2.56
+Average length: 5.64
+Average reward: 0.74
 
 ---------- Median ----------
-Median turns: 94.00
-Median apples: 4.00
-Median length: 7.00
-Median reward: 2.00
+Median turns: 95.00
+Median apples: 2.00
+Median length: 5.00
+Median reward: -0.44
 
 ---------- Causes of death ----------
-head-collision: 270 (27.0%)
+head-collision: 332 (33.2%)
+out-of-health: 141 (14.1%)
 snake-self-collision: 27 (2.7%)
-out-of-health: 19 (1.9%)
-snake-collision: 18 (1.8%)
+snake-collision: 5 (0.5%)
+wall-collision: 2 (0.2%)

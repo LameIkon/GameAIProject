@@ -1,5 +1,5 @@
 # Training configuration
-TRAINING_STEPS = 1000000
+TRAINING_STEPS = 250000
 TRAINING_SEED = 0
 
 # Evaluation configuration
@@ -22,7 +22,7 @@ BLACKOUT_VIEW_RADIUS = 5
 # When to switch to DQN copy agent
 OPPONENT_SWITCHING = True
 THRESHOLD_STEPS_BEFORE_SWITCHING = 100000
-THRESHOLD_SAVE_AGENT = 10000  # when we want to save copy of dqn agent
+THRESHOLD_SAVE_AGENT = 90000  # when we want to save copy of dqn agent
 THRESHOLD_SAVE_INCREMENT = 5000  # subsequent threshold for getting a new agent
 
 # HISSS settings
@@ -46,7 +46,7 @@ REWARDS = {
     # Additional Rewarding factor
     "head_collision_kill": 0.9,
     "body_collision_kill": 0.6,
-    "opponent_killed": 0
+    "opponent_killed": 0.9
 }
 
 # just if opponents die
