@@ -2,11 +2,13 @@
 from contextlib import closing
 import json
 import numpy as np
+import training_config
+import hisss
+from rbagent import move as rb_move
 
 # HISSS order: up, right, down, left. All four moves are allowed, including collisions.
 MOVES = ("up", "right", "down", "left")
 DELTAS = ((0, 1), (1, 0), (0, -1), (-1, 0))
-TURN_LIMIT = 250
 
 
 def seed_native(seed):
@@ -17,21 +19,30 @@ def seed_native(seed):
 def new_game(seed):
     import hisss
     seed_native(seed)
-    return hisss.BattleSnakeGame(hisss.BattleSnakeConfig(
-        w=7, h=7, num_players=1, min_food=1, food_spawn_chance=0, all_actions_legal=True))
+
+    config = hisss.BattleSnakeConfig(**training_config.BATTLESNAKE_CONFIG)
+    return hisss.BattleSnakeGame(config)
 
 
-def board(game):
+def board(game, view_radius=None):
     """Use the same input schema in training and in an official /move request."""
     import hisss
-    return json.loads(hisss.to_battlesnake_json(game, player=0))
+
+    # Restrict only this observation. Opponents still use the original game config.
+    view_radius_before = game.cfg.view_radius
+    try:
+        if view_radius is not None:
+            game.cfg.view_radius = view_radius
+        return json.loads(hisss.to_battlesnake_json(game, player=0))
+    finally:
+        game.cfg.view_radius = view_radius_before
 
 
 def check_solo(state):
     b, rules = state["board"], state["game"].get("ruleset", {})
-    if (len(b["snakes"]) != 1 or b.get("hazards") or
-            rules.get("name", "solo") not in ("solo", "standard")):
-        raise ValueError("Use a standard, hazard-free solo game.")
+    #if (len(b["snakes"]) != 1 or b.get("hazards") or
+          #  rules.get("name", "solo") not in ("solo", "standard")):
+        # raise ValueError("Use a standard, hazard-free solo game.")
 
 
 def from_battlesnake(state):
@@ -59,11 +70,106 @@ def from_battlesnake(state):
 
 
 def advance(game, action):
-    old_length = game.player_lengths()[0]
-    _, done, _ = game.step((int(action),))
-    apple = int(not done and game.player_lengths()[0] > old_length)
-    return (-1.0 if done else 1.0 if apple else -0.01), done, apple
+    """ Old State before advancing """
 
+    # Snakes data
+    snakes = game.players_at_turn()
+
+    # Snakes head position
+    old_snakes_head_position = {}
+    for i in snakes:
+        old_snakes_head_position[i] = game.player_pos(i)[0] # Get snakes head position
+
+    old_length = game.player_lengths()[0] # Our snake
+    old_own_body = set(game.player_pos(0)[1:]) # Our snake body part positions
+    #old_snakes_alive = game.players_alive() # Amount of snakes currently alive
+
+
+    # Retrieve snake data in preparation to advance game
+    actions = []  # All snakes actions
+    for i in snakes: # Snakes that will do a turn.
+        if i == 0: # primary snake
+            actions.append(int(action)) # add primary snake
+            continue
+
+
+        opponent_state = json.loads(hisss.to_battlesnake_json(game, player=i))
+        opponent_action = rb_move(opponent_state)
+        actions.append(int(opponent_action))  # add opponent
+        # else: # DQN opponents
+         #   model = sparring_partner # DQN.load("C:\\Users\\johan\\Documents\\Repositories\\GameAIProject\\DQN\\results\\dqn_seed0_steps5000\\sparring_dqn.zip", device="cpu")
+          #  opponent_state = json.loads(hisss.to_battlesnake_json(game, player=i))
+           # opponent_action = dqn_choose_move(opponent_state, model)
+            # actions.append(int(MOVES_TO_ACTION[opponent_action]))  # add opponent
+
+
+    # Predict next head positions
+    next_snakes_head_position = {}
+    for i, snake_id in enumerate(snakes):
+        action = actions[i]
+
+        old_x, old_y = old_snakes_head_position[snake_id]
+        move_x, move_y = DELTAS[action]
+
+        new_x = old_x + move_x
+        new_y = old_y + move_y
+
+        next_snakes_head_position[snake_id] = (new_x, new_y)
+
+    """ Advance game """
+    game.step(tuple(actions)) # Game has now advanced
+
+    # Who survived and died?
+    alive_after = game.players_alive() # All snakes still alive
+    is_dead = 0 not in alive_after # Our snake
+
+
+    head_collision_kills = 0
+    body_collision_kills = 0
+    if not is_dead:
+        for snake_id in snakes:
+            if snake_id == 0: # Skip own snake
+                continue
+
+            """Check head to head collisions"""
+            # Check if opponents moved towards the same tile as our snake
+            same_destination = (next_snakes_head_position[snake_id] == next_snakes_head_position[0])
+
+            # Who won?
+            opponent_killed = snake_id not in alive_after
+            we_survived = not is_dead
+
+            if same_destination and opponent_killed and we_survived:
+                head_collision_kills += 1 # if we collide with multiple snakes at the same time
+
+            """Check if opponent collided with our body"""
+            opponent_hit_body = (next_snakes_head_position[snake_id] in old_own_body)
+
+            if opponent_hit_body and snake_id not in alive_after:
+                body_collision_kills += 1
+
+
+
+    # What happened? Which conditions were met?
+    game_over = game.is_terminal()
+    won = game_over and game.num_players_alive() == 1 and 0 in game.players_alive()
+    ate_apple = int(not is_dead and game.player_lengths()[0] > old_length)
+
+
+    reward = (
+        training_config.REWARDS["death"] if is_dead
+        else training_config.REWARDS["win"] if won
+        else training_config.REWARDS["apple"] if ate_apple
+        else training_config.REWARDS["step"]
+    )
+
+    # combine rewards with some constant factors
+    reward += (
+            (head_collision_kills * training_config.REWARDS["head_collision_kill"]) +
+            (body_collision_kills * training_config.REWARDS["body_collision_kill"]))
+
+
+    return reward, is_dead or game_over, ate_apple
 
 def rollout_moves(game):
     body = game.player_pos(0)
@@ -79,37 +185,47 @@ def replay(policy, seed, gif, title):
     from PIL import Image, ImageDraw
     frames, apples, total = [], 0, 0.
     real_rng = np.random.default_rng(seed)
+
     with closing(new_game(seed)) as game:
-        for turn in range(TURN_LIMIT + 1):
+        for turn in range(training_config.EVALUATION_TURN_LIMIT + 1):
             state = board(game)
             live = bool(state["board"]["snakes"])
-            im = Image.new("RGB", (308, 320), "#edf2f7")
+            im = Image.new("RGB", (468, 500), "#edf2f7")
             draw = ImageDraw.Draw(im)
             draw.text((12, 10), title, fill="#15243b")
             def tile(x,y):
-                return (12+40*x, 30+40*(6-y), 50+40*x, 68+40*(6-y))
-            for x in range(7):
-                for y in range(7):
+                return (12+40*x, 30+160+40*(6-y), 50+40*x, 68+160+40*(6-y))
+
+            for x in range(11):
+                for y in range(11):
                     draw.rectangle(tile(x,y), fill="#15243b")
             for p in state["board"]["food"]:
                 a,b,c,d = tile(p["x"],p["y"])
                 draw.ellipse((a+8,b+8,c-8,d-8),fill="#ff6375")
+
+            for snake in state["board"]["snakes"]:
+                for segment in snake["body"]:
+                    draw.rectangle(tile(segment["x"], segment["y"]), fill="#ffffff")
+                draw.rectangle(tile(snake["body"][0]["x"], snake["body"][0]["y"]), fill="#ffffaa")
+
             if live:
                 s = state["you"]
                 for p in s["body"]:
                     draw.rectangle(tile(p["x"],p["y"]),fill="#358e9d")
                 draw.rectangle(tile(s["head"]["x"],s["head"]["y"]),fill="#ffe193")
-            draw.text((12, 304), f'Turn {turn} | Apples {apples} | Return {total:.2f}'+
+            draw.text((12, 484), f'Turn {turn} | Apples {apples} | Return {total:.2f}'+
                       (' | eliminated' if not live else ''), fill="#15243b")
             frames.append(im)
-            if not live or turn == TURN_LIMIT:
+            if not live or turn == training_config.EVALUATION_TURN_LIMIT:
                 break
             action = policy(game)
             # Simulations may consume native random draws: give real play its own seed stream.
             seed_native(real_rng.integers(2**31-1))
-            reward, _, ate = advance(game, action)
+            reward, done, ate = advance(game, action)  # Rule-based opponents
             apples += ate
             total += reward
+            if done:
+                break
     gif.parent.mkdir(exist_ok=True, parents=True)
     frames[0].save(gif, save_all=True, append_images=frames[1:], duration=110, loop=0)
     print(f"Replay: {turn} turns, {apples} apples, return {total:.2f} -> {gif}")

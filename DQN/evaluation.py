@@ -27,6 +27,7 @@ DIRECTION_NAMES = {
 
 
 def evaluate_model(model_path, sparring_path=None, nr_runs=training_config.EVALUATION_GAMES, seed_start=training_config.EVALUATION_SEED_START, output_file=None,):
+
     model_path = Path(model_path)
 
     if sparring_path is None:
