@@ -39,14 +39,14 @@ BATTLESNAKE_CONFIG = {
 # Game reward values
 REWARDS = {
     "death": -5,
-    "win": 1,
+    "win": 2,
     "apple": 0.6,
     "step": -0.01,
 
     # Additional Rewarding factor
     "head_collision_kill": 0.9,
     "body_collision_kill": 0.6,
-    "opponent_killed": 0.2,
+    "opponent_killed": 0.5,
 }
 
 # just if opponents die

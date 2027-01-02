@@ -103,37 +103,37 @@ Observation feature count: 58
 
 ---------- Reward values ----------
 death: -5
-win: 1
+win: 2
 apple: 0.6
 step: -0.01
 head_collision_kill: 0.9
 body_collision_kill: 0.6
-opponent_killed: 0.2
+opponent_killed: 0.5
 
 ========== EVALUATION SUMMARY ==========
 Games: 1000
-Wins: 609
-Draws: 14
-Losses: 377
+Wins: 594
+Draws: 10
+Losses: 396
 
 ---------- Kills statistics ----------
-head collision kills: 22
-body collision kills: 75
+head collision kills: 32
+body collision kills: 56
 
 ---------- Average ----------
-Average turns: 102.19
-Average apples: 4.43
-Average length: 7.52
-Average reward: 0.90
+Average turns: 95.95
+Average apples: 4.13
+Average length: 7.19
+Average reward: 1.98
 
 ---------- Median ----------
-Median turns: 99.00
+Median turns: 91.00
 Median apples: 4.00
 Median length: 7.00
-Median reward: 2.36
+Median reward: 4.05
 
 ---------- Causes of death ----------
-head-collision: 295 (29.5%)
-out-of-health: 48 (4.8%)
-snake-self-collision: 26 (2.6%)
-snake-collision: 22 (2.2%)
+head-collision: 331 (33.1%)
+snake-self-collision: 35 (3.5%)
+out-of-health: 25 (2.5%)
+snake-collision: 15 (1.5%)
