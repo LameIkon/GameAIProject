@@ -46,7 +46,7 @@ REWARDS = {
     # Additional Rewarding factor
     "head_collision_kill": 0.9,
     "body_collision_kill": 0.6,
-    "opponent_killed": 0.9
+    "opponent_killed": 0.2,
 }
 
 # just if opponents die
